@@ -26,7 +26,6 @@ jobs:
       - run: PLAYWRIGHT_MODULE="$PWD/web/node_modules/playwright" node test/cuf_webui_test.mjs
   firmware-idf:
     runs-on: ubuntu-latest
-    container: espressif/idf:v5.5.6
     strategy:
       fail-fast: false
       matrix:
@@ -35,6 +34,7 @@ jobs:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
         with:
           persist-credentials: false
+      - uses: ./.github/actions/esp-idf
       - run: . "$IDF_PATH/export.sh" && scripts/fw-build.sh ${{ matrix.target }}
         shell: bash
       - run: . "$IDF_PATH/export.sh" && python scripts/fw-package.py ${{ matrix.target }} && python test/cuf_fw_package_test.py --real ${{ matrix.target }}
@@ -42,10 +42,10 @@ jobs:
   firmware-idf-ota:
     # Signed update (firmware/components/ota): compile gate with a throw-away key.
     runs-on: ubuntu-latest
-    container: espressif/idf:v5.5.6
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
         with:
           persist-credentials: false
+      - uses: ./.github/actions/esp-idf
       - run: . "$IDF_PATH/export.sh" && scripts/fw-check-ota-build.sh esp32-sx127x-40
         shell: bash

@@ -1,0 +1,25 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# ESP-IDF with the compilers for the ESP32 and ESP32-S3. The Docker image of Espressif has those
+# for every chip and does not fit on the disk of a GitHub runner.
+name: Install ESP-IDF
+description: Sets IDF_PATH; run '. "$IDF_PATH/export.sh"' in the steps that build.
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+      with:
+        python-version: '3.12'
+    - shell: bash
+      env:
+        IDF_VERSION: v5.5.6
+        IDF_COMMIT: 880a203ae603d08a94d06aa01e0d6761958e5e9e
+      run: |
+        set -euo pipefail
+        idf="$HOME/esp-idf"
+        git clone --quiet --depth 1 --branch "$IDF_VERSION" --recurse-submodules --shallow-submodules --jobs 8 \
+          https://github.com/espressif/esp-idf.git "$idf"
+        test "$(git -C "$idf" rev-parse HEAD)" = "$IDF_COMMIT"
+        "$idf/install.sh" esp32,esp32s3
+        command -v ninja >/dev/null || { sudo apt-get update -q; sudo apt-get install -qy ninja-build; }
+        echo "IDF_PATH=$idf" >>"$GITHUB_ENV"
+        df -h /

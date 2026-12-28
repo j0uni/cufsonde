@@ -38,7 +38,7 @@ done
 cp "$old/rsc.cpp" "$old/rsc_decode.cpp" "$old/nav_gps_vel.cpp" "$old/nav_gps_vel.h" \
    "$old/rs92gps.cpp" "$old/rs92gps.h" "$old/geteph.h" "$tmp/old/src/"
 cp "$t/shim/logger.h" "$t/shim/Sonde.h" "$tmp/old/src/"
-cp "$t/shim/features.h" "$tmp/old/"
+cp "$t/shim/rdz_features.h" "$tmp/old/features.h"
 grep -q "^    unsigned ui;$" "$tmp/old/src/nav_gps_vel.cpp"
 grep -q "^    double dbl;$" "$tmp/old/src/nav_gps_vel.cpp"
 sed -i.bak -e 's/^    unsigned ui;$/    unsigned ui = 0;/' \

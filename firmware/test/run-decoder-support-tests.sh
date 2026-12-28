@@ -41,7 +41,7 @@ done
 cp "$old/rsc.cpp" "$old/rsc_decode.cpp" "$old/nav_gps_vel.cpp" "$old/nav_gps_vel.h" \
    "$old/rs92gps.cpp" "$old/rs92gps.h" "$old/geteph.h" "$tmp/old/src/"
 cp "$t/shim/logger.h" "$t/shim/Sonde.h" "$tmp/old/src/"
-cp "$t/shim/features.h" "$tmp/old/"
+cp "$t/shim/rdz_features.h" "$tmp/old/features.h"
 # The old RINEX reader declares "unsigned ui;" and "double dbl;" without values, so a
 # first PRN or number field that does not parse uses stack garbage. The new parser starts
 # both from 0; give the old copy the same start values so that malformed input compares
