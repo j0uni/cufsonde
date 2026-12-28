@@ -1,4 +1,4 @@
-# CUFSonde 0.2 HTTP API
+# CUFSonde HTTP API
 
 Status: contract for the firmware (`firmware/components/http/` serves it,
 `firmware/main/` implements it), the web UI (`web/`) and the development mock (`web/mock/`).
@@ -52,7 +52,7 @@ Complete snapshot. Also the payload of the `state` event.
 ```json
 {
   "seq": 418,
-  "device": {"name": "CUFSonde", "version": "0.2.0-dev", "target": "esp32-sx127x-40",
+  "device": {"name": "CUFSonde", "version": "0.3.0-dev", "target": "esp32-sx127x-40",
              "build": "0efda808", "trial": false,
              "radio": "SX127x", "radioOk": true, "board": "TTGO LoRa32 v2.1_1.6",
              "decoders": ["RS41", "DFM"], "station": "oh3xyz-1", "uptime": 5231,
@@ -317,11 +317,11 @@ when `board.type` is `custom`. See [USB set-up](USB-SETUP.md).
 | `channels[].type` | type name | Default `RS41` | |
 | `channels[].active` | boolean | Default `true` | |
 | `channels[].name` | ≤ 16 bytes | Launch site or free text (`launchsite` in telemetry) | |
-| `display.*` | `saver_mode` 0–2, `saver_s` 0–3600, `contrast` −1…255, `tft_orient` 0–3 | Stored; the 0.2 display code does not use them yet | restart |
+| `display.*` | `saver_mode` 0–2, `saver_s` 0–3600, `contrast` −1…255, `tft_orient` 0–3 | Stored; the display code does not use them yet | restart |
 | `spectrum.start_mhz` | integer 395–410 | First frequency of the sweep | at once |
 | `spectrum.channel_khz` | integer 1–100 | Measurement step; below 3 kHz the sweep covers only the lower part of the band | at once |
 | `spectrum.noise_floor_dbm` | integer −150…0 | Bottom of the spectrum plot on the display | at once |
-| `spectrum.marker`, `history.mode` | boolean, 0–2 | Stored; not used by 0.2 yet | – |
+| `spectrum.marker`, `history.mode` | boolean, 0–2 | Stored; not used yet | – |
 | `update.channel`, `.auto`, `.interval_days` | `prod` (default) or `dev`, boolean (default `true`), integer 1 to 30 (default 7) | Stable releases or nightly builds, whether they are installed without asking, and the days between checks. Nightly builds are checked for every day | at once |
 | `*.password_set`, `http.token_set`, `outputs.aprs.passcode_set` | boolean, read only | Whether a secret is stored | – |
 
@@ -511,7 +511,7 @@ default the first line of `user.txt` gave everyone full access without login; op
 login page with a challenge hash and a session cookie protected configuration changes; the
 Wi-Fi configuration endpoint returned stored passwords to the browser.
 
-What 0.2 does:
+What it does:
 
 - Plain HTTP on the access point or LAN. Nothing is encrypted. Anyone on the same network can
   read state and events, as before. Do not expose port 80 to the Internet.

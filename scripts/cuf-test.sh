@@ -32,7 +32,7 @@ node test/cuf_phone_gps_test.mjs
 # The landing estimate (web/src/predict.js).
 node test/cuf_predict_test.mjs
 
-# Firmware 0.2 UI: button gestures and status screen layout, host-compiled.
+# Firmware UI: button gestures and status screen layout, host-compiled.
 for t in ui_buttons ui_screens; do
   c++ -std=c++20 -Wall -Wextra -Werror -Ifirmware/components/ui/include -Ifirmware/components/board/include \
     "firmware/test/${t}_test.cpp" firmware/components/ui/src/canvas.cpp firmware/components/ui/src/screens.cpp \
@@ -40,7 +40,7 @@ for t in ui_buttons ui_screens; do
   "$tmp/$t-test"
 done
 
-# CUFSonde 0.2 settings, Wi-Fi state machine, MQTT control gate, USB provisioning (firmware/).
+# CUFSonde settings, Wi-Fi state machine, MQTT control gate, USB provisioning (firmware/).
 fwc=firmware/components
 webline=$(node --input-type=module -e "import {encode} from './flasher/provision-codec.js';process.stdout.write(encode({ssid:'Käyttö|x',wifiPassword:'a=b c:d|e',name:'web-1',lat:'60.25',lon:'24.5',alt:'12',host:'broker.example.org',port:'8883',user:'u',mqttPassword:'p',prefix:'sond/web-1/',enabled:'1',backups:[{ssid:'Vara',password:'varaverkko1'}]}).trim())")
 for t in config_json net_wifi_fsm net_control_gate net_provision; do
@@ -57,7 +57,7 @@ c++ -std=c++20 -Wall -Wextra -Werror -I"$fwc/core/include" -I"$fwc/net/include" 
   firmware/test/net_nearby_test.cpp "$fwc/net/src/nearby_core.cpp" -o "$tmp/net-nearby-test"
 "$tmp/net-nearby-test"
 
-# CUFSonde 0.2 application (firmware/main, the parts without ESP-IDF includes): the state hub
+# CUFSonde application (firmware/main, the parts without ESP-IDF includes): the state hub
 # behind /api/state, the event stream and the display; PUT /api/config merge and the split
 # into live and restart-required changes; one command routing for HTTP, MQTT and buttons; the
 # decoder registry. A decoder added to components/decoders/src/decoder_set.cpp is picked up
@@ -84,7 +84,7 @@ app_test cuf2 "-I$fwc/net/src" firmware/main/config_apply.cpp "$fwc/net/src/prov
 # shellcheck disable=SC2086
 app_test command firmware/main/command_route.cpp $app_decoder_srcs
 
-# CUFSonde 0.2 HTTP API: request validation of firmware/components/http and its stub provider,
+# CUFSonde HTTP API: request validation of firmware/components/http and its stub provider,
 # then the development mock against docs/API.md (the web UI and its browser test rely on it).
 c++ -std=c++20 -Wall -Wextra -Werror -Ifirmware/components/http/include -Ifirmware/components/feeds/include \
   firmware/components/http/src/http_request.cpp firmware/components/http/test/http_request_test.cpp \
@@ -97,7 +97,7 @@ failed=
 for suite in firmware/test/run-*-tests.sh; do "$suite" || failed="$failed $suite"; done
 [ -z "$failed" ] || { echo "failed:$failed" >&2; exit 1; }
 
-# CUFSonde 0.2 signed update (firmware/components/ota): policy and update sequence on a fake
+# CUFSonde signed update (firmware/components/ota): policy and update sequence on a fake
 # port; then a signing round trip with a throw-away key (scripts/fw-sign.py), checked by
 # OpenSSL and, when an mbedTLS for the host is found, by the firmware's own verification code.
 ota=firmware/components/ota

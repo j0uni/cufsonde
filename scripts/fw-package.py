@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Package finished CUFSonde 0.2 (ESP-IDF) builds for the browser USB installer.
+"""Package finished CUFSonde (ESP-IDF) builds for the browser USB installer.
 
 Usage: scripts/fw-package.py <target>|all [--fs-dir DIR] [--tested FILE]
 

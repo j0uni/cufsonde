@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// CUFSonde 0.2 web UI (built into firmware/www by `npm --prefix web run build`) in Chromium at
+// CUFSonde web UI (built into firmware/www by `npm --prefix web run build`) in Chromium at
 // 390x844 against the mock API of docs/API.md, served like the firmware serves it.
 // Run with PLAYWRIGHT_MODULE pointing at a Playwright install (see .github/workflows).
 // Network is restricted to the test server's origin; any other request fails the test.

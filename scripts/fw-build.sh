@@ -33,7 +33,7 @@ build_one() {
   idf.py -C "$fw" -B "$out" \
     -DIDF_TARGET="$chip" \
     "-DCUF_OTA_TEST_PUBKEY=${CUF_OTA_TEST_PUBKEY:-}" \
-    "-DPROJECT_VER=${CUF_RELEASE_VERSION:-0.2.0-dev}" \
+    "-DPROJECT_VER=${CUF_RELEASE_VERSION:-0.3.0-dev}" \
     -DSDKCONFIG="$out/sdkconfig" \
     -DSDKCONFIG_DEFAULTS="$fw/sdkconfig.defaults;$prof;$out/target-name.defaults$extra" \
     build

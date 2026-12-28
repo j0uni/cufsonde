@@ -4,7 +4,7 @@ Radiosonde receiver firmware for ESP32 LoRa boards. It listens to weather sondes
 
 ![Three phone views of CUFSonde on an orienteering map background: the list of heard sondes, the hunt view with distance and direction, and the map with the sonde's trail](docs/images/hero.png)
 
-> **Experimental, version 0.2.** The firmware runs on a T-Beam 1.x and a LoRa32 V2.1. The LoRa32 has received one real sonde, an RS41, and its data agreed with SondeHub. The other sonde types and boards are not tried yet. The landing estimate ran for that sonde, but it was not compared with the real landing. Updates over Wi-Fi from your own computer work on both boards. The Android app, Chasemapper, the SD card, the RS92 orbit data, the reports to radiosondy.info and the automatic update from GitHub are new and tested only on a computer. The pictures show synthetic data.
+> **Experimental, version 0.3.** The firmware runs on a T-Beam 1.x and a LoRa32 V2.1. The LoRa32 has received one real sonde, an RS41, and its data agreed with SondeHub. The other sonde types and boards are not tried yet. The landing estimate ran for that sonde, but it was not compared with the real landing. Updates over Wi-Fi from your own computer work on both boards. The satellite orbits that an RS92 needs load on the T-Beam, but no RS92 has been received. The Android app, Chasemapper, the SD card, the reports to radiosondy.info and the automatic update from GitHub are new and tested only on a computer. The pictures show synthetic data.
 
 ## What it does
 
@@ -57,7 +57,7 @@ The map draws only north lines and distance rings, so it needs nothing from outs
 - **Uploads** to SondeHub, with your own position as a chase car if you want, and to SondeSeeker. Its APRS can also send your own position.
 - **Display:** you can design your own screens and choose what the button does on each.
 
-CUFSonde 0.2 has neither. Its telemetry can still reach other services through MQTT or Chasemapper.
+CUFSonde has neither. Its telemetry can still reach other services through MQTT or Chasemapper.
 
 Compared with rdzTTGOsonde `dev20261226` on 2026-12-28.
 

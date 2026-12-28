@@ -1,6 +1,6 @@
 # Credits
 
-CUFSonde 0.2 (`firmware/`) is a new firmware structure that reuses proven code from other
+CUFSonde (`firmware/`) is a new firmware structure that reuses proven code from other
 projects. This file is the list of what was taken from where. Every ported source file also keeps its original author lines and has an SPDX
 identifier in its first comment.
 
@@ -73,7 +73,7 @@ cut from them at test time) next to the new code. Five of those files have CUFSo
 
 ## Licence of the whole
 
-CUFSonde 0.2 is licensed GPL-3.0-or-later. Most new files carry
+CUFSonde is licensed GPL-3.0-or-later. Most new files carry
 `SPDX-License-Identifier: GPL-3.0-or-later`. Reasons: the RS92 GPS code from rs1729/RS is
 GPL-3.0, rdz_ttgo_sonde's GPL-2.0-or-later code may be combined under GPL-3, and ESP-IDF's
 Apache-2.0 licence is compatible with GPL-3 but not with GPL-2. Ported files keep their
@@ -114,7 +114,7 @@ New code under GPL-3.0-or-later that follows the behaviour of these files of the
 `net/src/policy_adapter.hpp` uses the policy headers in `components/core` (the modernised
 copies of the fork's own Wi-Fi, control and USB set-up rules).
 
-- CUFSonde 0.2 web UI (`web/`, built into `firmware/www/`): Leaflet 1.9.4, Volodymyr Agafonkin and
+- CUFSonde web UI (`web/`, built into `firmware/www/`): Leaflet 1.9.4, Volodymyr Agafonkin and
   contributors, BSD-2-Clause, from npm; Leaflet.Marker.SlideTo, Iván Sánchez Ortega, Beer-ware,
   copied from the rdz_ttgo_sonde data directory into `web/src/vendor/` with one import line added.
   Both licence texts are shipped in the build as `licenses.txt`.

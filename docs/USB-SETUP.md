@@ -145,7 +145,7 @@ boot on top of whatever CUF2 wrote before.
 
 | Firmware | `!CUF?` | `!CUF2?` |
 |---|---|---|
-| CUFSonde 0.2 with CUF2 | `CUF1 READY ...` | `CUF2 READY max=6144` |
+| CUFSonde 0.2 or later with CUF2 | `CUF1 READY ...` | `CUF2 READY max=6144` |
 | CUFSonde builds before CUF2 | `CUF1 READY ...` | `CUF1 ERR invalid fields` |
 | Other firmware | no `CUF` line | no `CUF` line |
 

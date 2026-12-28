@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// CUFSonde 0.2 install page. The package list is releases/index.json as written by
+// CUFSonde install page. The package list is releases/index.json as written by
 // scripts/fw-package.py; which packages can be installed is decided there ("installable"),
 // not here. Before ESP Web Tools is offered, the page checks size, SHA-256 and chip of the
 // exact bytes it then hands over.

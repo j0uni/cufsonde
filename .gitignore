@@ -47,7 +47,7 @@ web/node_modules/
 web/dist/
 /flasher/releases/
 
-# CUFSonde 0.2 firmware (ESP-IDF)
+# CUFSonde firmware (ESP-IDF)
 /firmware/build/
 /firmware/sdkconfig
 /firmware/sdkconfig.old
@@ -55,7 +55,7 @@ web/dist/
 # dependencies.lock.<chip> are committed (see firmware/CMakeLists.txt); this one is not used.
 /firmware/dependencies.lock
 
-# CUFSonde 0.2 web UI build (npm --prefix web run build)
+# CUFSonde web UI build (npm --prefix web run build)
 /firmware/www/
 
 # Signed release packages made locally
@@ -70,7 +70,7 @@ web/dist/
 # Flash backups of real devices (may contain Wi-Fi credentials)
 /backups/
 
-# CUFSonde 0.2 signed update: local release settings, pinned key and CA, provisioned builds
+# CUFSonde signed update: local release settings, pinned key and CA, provisioned builds
 /firmware/build-ota/
 /firmware/bench/sdkconfig
 /firmware/bench/sdkconfig.old

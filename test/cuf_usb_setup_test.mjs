@@ -259,7 +259,7 @@ try {
   await page.locator('#reboot').click(); await shows('result', 'USB connection ended during the restart');
   assert.ok(await page.locator('#connect').isEnabled() && await page.locator('#save').isDisabled());
 
-  // 2f. Not a CUFSonde 0.2 receiver, or no receiver at all.
+  // 2f. Not a CUFSonde receiver, or no receiver at all.
   await open(); port.request = 'cancel';
   await page.locator('#connect').click(); await shows('link', 'No port was chosen');
   port.request = 'ok'; port.open = 'busy';

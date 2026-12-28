@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// A CUFSonde 0.2 receiver as seen from its USB console, for test/cuf_usb_setup_test.mjs.
+// A CUFSonde receiver as seen from its USB console, for test/cuf_usb_setup_test.mjs.
 // Every protocol decision is made by the firmware's own code: the line assembler, CUF2
 // (provision_cuf2.cpp), CUF1 (provision_core.cpp, the parser in cuf/provision.hpp), the
 // settings write of the application (storePatch in firmware/main/config_apply.cpp) and

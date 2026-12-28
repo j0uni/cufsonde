@@ -97,7 +97,7 @@ const SPECTRUM = [
   ['spectrum.start_mhz', 'First frequency of the sweep, MHz', 'int', {hint: 'Whole number, 395 to 410.'}],
   ['spectrum.channel_khz', 'Measurement step, kHz', 'int', {hint: '1 to 100. Below 3 kHz the sweep covers only the lower part of the band.'}],
   ['spectrum.noise_floor_dbm', 'Bottom of the plot on the display, dBm', 'int', {hint: '-150 to 0.'}],
-  ['spectrum.marker', 'Frequency markers in the plot', 'bool', {note: 'Stored; firmware 0.2 does not use it yet.'}],
+  ['spectrum.marker', 'Frequency markers in the plot', 'bool', {note: 'Stored; the firmware does not use it yet.'}],
 ];
 const DISPLAY = [
   ['display.saver_mode', 'Switch the display off', 'select', {options: [[0, 'Never'], [1, 'After the time below'], [2, 'After the time below, when nothing is received']]}],
@@ -299,7 +299,7 @@ export function createSettingsForm(root) {
     group('Firmware updates', 'Takes effect at once.', grid(UPDATE)),
     folded('Radio', 'Used after a restart. The filter widths are 2600 to 250000 Hz; the radio uses the nearest width it has.', grid(RADIO), bandwidths),
     folded('Spectrum', 'Takes effect at once.', grid(SPECTRUM)),
-    folded('Display and history', 'Stored in the receiver; firmware 0.2 does not use these yet.', grid(DISPLAY)));
+    folded('Display and history', 'Stored in the receiver; the firmware does not use these yet.', grid(DISPLAY)));
 
   scalars.find(f => f.path === 'scan.mode').part.input.addEventListener('change', showFinding);
   boardTypeInput.addEventListener('change', showBoardPins);
