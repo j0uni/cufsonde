@@ -1,0 +1,26 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+name: Stable firmware release
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Firmware version, for example 0.3.0
+        required: true
+        type: string
+permissions:
+  contents: read
+concurrency:
+  group: cuf-stable
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.repository == 'j0uni/cufsonde' && github.ref == 'refs/heads/main'
+    permissions:
+      contents: write
+    uses: ./.github/workflows/fw-publish.yml
+    with:
+      channel: prod
+      version: ${{ inputs.version }}
+    secrets:
+      CUF_RELEASE_KEY: ${{ secrets.CUF_RELEASE_KEY }}

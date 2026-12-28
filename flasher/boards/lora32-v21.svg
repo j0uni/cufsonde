@@ -1,0 +1,103 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="42.4 42.2 73.4 138.6" role="img">
+  <title>LilyGO LoRa32 v2.1 / T3 V1.6.1</title>
+  <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+  <defs>
+    <g id="lora32-v21-pin" stroke="#161616" stroke-width=".75">
+      <rect x="-2.1" y="-1.7" width="4.2" height="3.4" rx="1.6" fill="#e3c27a"/>
+      <circle r=".9" fill="#fdfdf8" stroke="none"/>
+    </g>
+    <g id="lora32-v21-row">
+      <use href="#lora32-v21-pin"/>
+      <use href="#lora32-v21-pin" y="5.2"/>
+      <use href="#lora32-v21-pin" y="10.4"/>
+      <use href="#lora32-v21-pin" y="15.6"/>
+      <use href="#lora32-v21-pin" y="20.8"/>
+      <use href="#lora32-v21-pin" y="26"/>
+      <use href="#lora32-v21-pin" y="31.2"/>
+      <use href="#lora32-v21-pin" y="36.4"/>
+      <use href="#lora32-v21-pin" y="41.6"/>
+      <use href="#lora32-v21-pin" y="46.8"/>
+      <use href="#lora32-v21-pin" y="52"/>
+      <use href="#lora32-v21-pin" y="57.2"/>
+      <use href="#lora32-v21-pin" y="62.4"/>
+    </g>
+    <circle id="lora32-v21-joint" r="1.4" fill="#c9ccc6" stroke="#161616" stroke-width=".75"/>
+  </defs>
+
+  <!-- PCB and its two mounting holes -->
+  <g stroke="#161616">
+    <path d="M51 44H99Q102 44 102 47V173Q102 176 99 176H51Q48 176 48 173V47Q48 44 51 44Z
+             M52.7 45.7a3 3 0 1 0 0 6a3 3 0 1 0 0-6Z
+             M95 45.7a3 3 0 1 0 0 6a3 3 0 1 0 0-6Z"
+          fill="#23262b" fill-rule="evenodd" stroke-width="1.5"/>
+    <path d="M52.7 45.5a3.2 3.2 0 1 0 0 6.4a3.2 3.2 0 1 0 0-6.4Z
+             M95 45.5a3.2 3.2 0 1 0 0 6.4a3.2 3.2 0 1 0 0-6.4Z"
+          fill="none" stroke="#e3c27a" stroke-width=".75"/>
+  </g>
+
+  <!-- Solder pads -->
+  <g>
+    <use href="#lora32-v21-row" x="52" y="57"/>
+    <use href="#lora32-v21-row" x="97.3" y="57"/>
+  </g>
+
+  <!-- Light sticker stock visible on the front -->
+  <g fill="#c9ccc6">
+    <rect x="60" y="46.4" width="27.5" height="7.5" rx=".5"/>
+    <rect x="55.8" y="142" width="28" height="13" rx="1"/>
+  </g>
+
+  <!-- OLED frame, glass and folded ribbon on the left -->
+  <g stroke="#161616" stroke-width="1.5">
+    <rect x="56" y="62" width="36" height="73" rx="1" fill="#161616" stroke="#c9ccc6" stroke-width=".75"/>
+    <path d="M60 86l-7 4v17l7 6Z" fill="#e3c27a" stroke-width=".75"/>
+    <rect x="58.5" y="65" width="35.5" height="69" rx="1" fill="#161616"/>
+    <path d="M61 74H94V125H61Z" fill="#0f1418" stroke="#4a4a44" stroke-width=".75"/>
+    <rect x="52.5" y="91" width="8" height="15" rx=".8" fill="#0f1418" stroke="#d8a63c" stroke-width=".75"/>
+    <path d="m55 93 1.5 11" fill="none" stroke="#c9ccc6" stroke-width=".75"/>
+    <g transform="translate(78 99) rotate(90)" fill="none" stroke="#8fd3ff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M-17 4h3l4-8 4 6 3-4 5 6"/>
+      <path d="M7-5h10M7 0h8M7 5h5"/>
+    </g>
+  </g>
+
+  <!-- Reset and on/off slider -->
+  <g stroke="#161616" stroke-width=".75">
+    <path d="M46.5 128h1.8v4h-1.8Z" fill="#c9ccc6"/>
+    <path d="M46 151h2v10h-2Z" fill="#c9ccc6"/>
+    <path d="M43.8 154.5h4.5v3h-4.5Z" fill="#161616"/>
+  </g>
+
+  <!-- SMA barrel and its through-board solder joints -->
+  <g stroke="#161616" stroke-linejoin="round">
+    <path d="M102 140h3v-1h8l1 1v9l-1 1h-8v-1h-3Z" fill="#d8a63c" stroke-width="1.5"/>
+    <path d="M106 139.5v10M108 139.5v10M110 139.5v10M112 139.5v10" fill="none" stroke-width=".75"/>
+    <use href="#lora32-v21-joint" x="87" y="141"/>
+    <use href="#lora32-v21-joint" x="97" y="141"/>
+    <use href="#lora32-v21-joint" x="92" y="146"/>
+    <use href="#lora32-v21-joint" x="87" y="151"/>
+    <use href="#lora32-v21-joint" x="97" y="151"/>
+  </g>
+
+  <!-- Connector traces and small components -->
+  <g stroke="#161616" stroke-width=".75">
+    <rect x="75.5" y="137" width="4.4" height="3.7" fill="#161616" stroke="#c9ccc6"/>
+    <path d="M76.5 137v-1.4m2 1.4v-1.4m-2 5.1v1.3m2-1.3v1.3" stroke="#c9ccc6"/>
+    <path d="M51 139h3v4h-3zm5 14h3v2h-3zm7 3h2v4h-2zm4 0h2v4h-2zm32 1h2v3h-2z" fill="#c9ccc6"/>
+    <use href="#lora32-v21-joint" x="52.5" y="147"/>
+    <use href="#lora32-v21-joint" x="52.5" y="152"/>
+    <use href="#lora32-v21-joint" x="52.5" y="157"/>
+    <path d="M75 162v-3m3 3v-3m3 3v-3m3 3v-3m3 3v-3m3 3v-3m3 3v-3m3 3v-3" stroke="#c9ccc6"/>
+  </g>
+
+  <!-- Micro USB and microSD at the bottom edge -->
+  <g stroke="#161616" stroke-linejoin="round">
+    <path d="M55 165h14v11l-1 3H56l-1-3Z" fill="#c9ccc6" stroke-width="1.5"/>
+    <path d="M56.5 166.5h11v9.5h-11Z" fill="#fdfdf8" stroke-width=".75"/>
+    <path d="M57 176h10l-.8 1.4h-8.4Z" fill="#161616" stroke-width=".75"/>
+    <path d="M58 167v2m8-2v2" stroke-width="1.5"/>
+    <path d="M76 165h4v-1h15v1h2v11H75v-8Z" fill="#c9ccc6" stroke-width="1.5"/>
+    <path d="M77 174.5h18" stroke-width=".75"/>
+    <path d="M79 168v2.5m2-2.5v2.5m2-2.5v2.5m6-2.5v2.5m2-2.5v2.5m2-2.5v2.5" stroke="#d8a63c" stroke-width="1.5"/>
+  </g>
+</svg>

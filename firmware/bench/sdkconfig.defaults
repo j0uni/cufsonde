@@ -1,0 +1,11 @@
+# Bring-up test for classic ESP32 + SX127x, 40 MHz crystal (TTGO LoRa32 v2.1 / T-Beam wiring).
+CONFIG_IDF_TARGET="esp32"
+CONFIG_XTAL_FREQ_40=y
+CONFIG_CUF_RADIO_SX127X=y
+CONFIG_CUF_TARGET_NAME="bench-esp32-sx127x-40"
+CONFIG_ESPTOOLPY_FLASHSIZE_4MB=y
+CONFIG_ESP_MAIN_TASK_STACK_SIZE=12288
+
+# The test transmitter (main/test_tx.cpp) synthesises 8 million samples a second.
+CONFIG_COMPILER_OPTIMIZATION_PERF=y
+CONFIG_ESP_DEFAULT_CPU_FREQ_MHZ_240=y

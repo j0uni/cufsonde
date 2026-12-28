@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="referrer" content="no-referrer">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#fcfcf9" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#171b16" media="(prefers-color-scheme: dark)">
+  <meta name="description" content="Radiosonde receiver: sondes heard, direction and distance, settings.">
+  <title>CUFSonde</title>
+  <link rel="icon" href="data:,">
+</head>
+<body>
+  <div id="app" class="app">
+    <nav class="tabs" id="nav" aria-label="Pages">
+      <span class="brand">CUFSonde</span>
+      <a href="#decoder" data-tab="decoder"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8c3.7 0 6.3 2.7 6.3 6.1 0 3.2-2.6 5.6-5 7.3h-2.6c-2.4-1.7-5-4.1-5-7.3 0-3.4 2.6-6.1 6.3-6.1ZM12 16.2v2M9.8 18.2h4.4v3H9.8z"/></svg><span>Sondes</span></a>
+      <a href="#hunt" data-tab="hunt"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.2"/><path d="m16 8-2.4 5.6L8 16l2.4-5.6z"/></svg><span>Hunt</span></a>
+      <a href="#map" data-tab="map"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 6 6-2.5 6 2.5 6-2.5V18l-6 2.5L9 18l-6 2.5zM9 3.5V18M15 6v14.5"/></svg><span>Map</span></a>
+      <a href="#control" data-tab="control"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 11v10.2M8.5 21.2h7M7.8 13.2a5.9 5.9 0 0 1 0-8.4M16.2 4.8a5.9 5.9 0 0 1 0 8.4M4.9 16.1a10 10 0 0 1 0-14.1M19.1 2a10 10 0 0 1 0 14.1"/><circle cx="12" cy="9" r="1.6"/></svg><span>Receiver</span></a>
+      <a href="#home" data-tab="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h9M18 7h3M3 17h3M12 17h9"/><circle cx="15" cy="7" r="2.6"/><circle cx="9" cy="17" r="2.6"/></svg><span>Setup</span></a>
+    </nav>
+
+    <header id="radio" class="band" data-state="wait">
+      <a class="band-text" href="#control">
+        <span class="band-lamp" id="radio-lamp" data-on="wait"></span>
+        <span class="band-title" id="radio-title">Connecting…</span>
+        <span class="band-sub" id="radio-sub"></span>
+      </a>
+      <span class="vh" id="radio-say" role="status"></span>
+      <button type="button" class="band-action" id="radio-action" hidden></button>
+    </header>
+
+    <main class="main" id="main">
+      <section id="panel-decoder" class="panel" hidden></section>
+      <section id="panel-sonde" class="panel" hidden></section>
+      <section id="panel-hunt" class="panel" hidden></section>
+      <section id="panel-map" class="panel panel-fill" hidden></section>
+      <section id="panel-control" class="panel" hidden></section>
+      <section id="panel-home" class="panel" hidden></section>
+      <section id="panel-files" class="panel" hidden></section>
+      <section id="panel-qrg" class="panel" hidden></section>
+      <section id="panel-wifi" class="panel" hidden></section>
+      <section id="panel-config" class="panel" hidden></section>
+      <section id="panel-firmware" class="panel" hidden></section>
+      <section id="panel-credits" class="panel" hidden></section>
+    </main>
+
+    <div class="savebar" id="savebar" hidden>
+      <div id="bar-right" class="savebar-status" role="status"></div>
+      <button type="button" class="primary" id="bar-save" disabled>Save changes</button>
+    </div>
+  </div>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

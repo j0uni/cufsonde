@@ -1,0 +1,695 @@
+#include "CufScan.h"
+#include <atomic>
+#include <U8x8lib.h>
+#include <U8g2lib.h>
+
+#include "../features.h"
+
+#define TAG "Sonde.cpp"
+#include "src/logger.h"
+
+#include "Sonde.h"
+#include "Startup.h"
+#include "RS41.h"
+#if FEATURE_RS92
+#include "RS92.h"
+#endif
+#include "DFM.h"
+#include "M10M20.h"
+#include "MP3H.h"
+#include "Radio.h"
+#include "Display.h"
+#include "Keyboard.h"
+#include "conn-mqtt.h"
+#include "conn-sondeseeker.h"
+
+RXTask rxtask = { -1, -1, -1, 0xFFFF, 0 };
+
+const char *evstring[]={"NONE", "KEY1S", "KEY1D", "KEY1M", "KEY1L", "KEY2S", "KEY2D", "KEY2M", "KEY2L",
+				   "VIEWTO", "RXTO", "NORXTO", "(max)"};
+
+const char *RXstr[]={"RX_OK", "RX_TIMEOUT", "RX_ERROR", "RX_UNKNOWN"};
+
+// Dependency to enum SondeType
+const char *sondeTypeStr[NSondeTypes] = { "DFM ", "RS41", "RS92", "Mxx ", "M10 ", "M20 ", "MP3H" };
+const char *sondeTypeLongStr[NSondeTypes] = { "DFM (all)", "RS41", "RS92", "M10/M20", "M10 ", "M20 ", "MP3-H1" };
+const char sondeTypeChar[NSondeTypes] = { 'D', '4', 'R', 'M', 'M', '2', '3' };
+const char *manufacturer_string[]={"Graw", "Vaisala", "Vaisala", "Meteomodem", "Meteomodem", "Meteomodem", "Meteo-Radiy"};
+// ephftp path template: $Y=4-digit year, $D=3-digit day of year, $y=2-digit year (see geteph.cpp eph_fmt_path)
+const char *DEFEPH="gssc.esa.int/cddis/gnss/data/daily/$Y/$D/brdc$D0.$yn.gz";
+
+/* global variables from RX_FSK.ino */
+extern uint8_t pmu_irq;
+
+/* Task model:
+ * There is a background task for all SX1278 interaction.
+ *  - On startup and on each mode/frequency change (requested by setting requestNextSonde
+ *    to an sonde index >=0) it calls Sonde::setup(), which will call the new decoder's
+ *    setup function.  Setup will update the value currentSonde.
+ *  - Periodically it calls Sonde::receive(), which calls the current decoder's receive()
+ *    function. It should return control to the SX1278 main loop at least once per second.
+ *    It will also set the internal variable receiveResult.  The decoder's receive function
+ *    must make sure that there are no FIFO overflows in the SX1278.
+ *  - the Arduino main loop will call the waitRXcomplete function, which should return as
+ *    soon as there is some new data to display, or no later than after 1s, returning the
+ *    value of receiveResult (or timeout, if receiveResult was not set within 1s). It
+ *    should also return immediately if there is some keyboard input.
+ */   
+int initlevels[40];
+
+Sonde::Sonde() {
+	for (int i = 0; i < 39; i++) {
+		initlevels[i] = gpio_get_level((gpio_num_t)i);
+  	}
+}
+
+void Sonde::defaultConfig() {
+	sondeList = (SondeInfo *)malloc((MAXSONDE+1)*sizeof(SondeInfo));
+	// addSonde should initialize everything anyway, so this should not strictly be necessary, but does no harm either
+	memset(sondeList, 0, (MAXSONDE+1)*sizeof(SondeInfo));
+	listReloadMs = 0;
+	lastViewChangeMs = 0;
+	for(int i=0; i<(MAXSONDE+1); i++) {
+		sondeList[i].freq=400;
+		sondeList[i].type=STYPE_RS41;
+		clearAllData(&sondeList[i]);
+	}
+	config.touch_thresh = 70;
+	config.led_pout = -1;
+	config.power_pout = -1;
+	config.spectrum=10;
+	config.b2mute = 360;
+	// General hardware defaults. Board specific defaults: see startupBoardDetect()
+	config.button_pin = -1;
+	config.button2_pin = -1;
+	config.oled_sda = 21;
+	config.oled_scl = 22;
+	config.gps_rxd = -1;
+	config.gps_txd = -1;
+	config.batt_adc = -1;
+	config.sx1278_ss = SS; // default SS pin, on all TTGOs
+	config.sx1278_miso = MISO;
+	config.sx1278_mosi = MOSI;
+	config.sx1278_sck = SCK;
+	// config.oled_rst = 16;
+	config.oled_rst = -1;   // GPIO16 is Flash CS on Lora32 v1.6
+	config.sd.cs = -1;
+	config.sd.miso = -1;
+	config.sd.mosi = -1;
+	config.sd.clk = -1;
+	config.sd.name = 0;
+	config.sd.speed = 4000000;
+	config.hist.mode = 0;
+	config.disptype = 0;
+	config.dispcontrast = -1;
+	config.tft_orient = 1;
+	config.button2_axp = 0;
+	config.norx_timeout = 20;
+	config.cufScanAltitude = 1500;
+	config.screenfile = 0;
+	config.tft_spifreq = SPI_DEFAULT_FREQ;
+	// TFT RS and CS not used for LCD, if TFT detected this will be changed below
+	config.tft_rs = -1;
+	config.tft_cs = -1;
+	config.board = startupBoardDetect();
+	//
+	config.noisefloor = -125;
+	strcpy(config.call,"NOCALL");
+	config.passcode = -1;
+	strcpy(config.mdnsname, "rdzsonde");
+	config.maxsonde=15;
+	config.debug=0;
+	config.wifi=1;
+	config.display[0]=0;
+	config.display[1]=1;
+	config.display[2]=-1;
+	config.startfreq=400;
+	config.channelbw=10;
+	config.marker=0;
+	config.freqofs=0;
+	config.rs41.agcbw=12500;
+	config.rs41.rxbw=6300;
+	config.rs92.rxbw=12500;
+	config.rs92.alt2d=480;
+	config.dfm.agcbw=20800;
+	config.dfm.rxbw=10400;
+	config.m10m20.agcbw=20800;
+	config.m10m20.rxbw=12500;
+	config.mp3h.agcbw=12500;
+	config.mp3h.rxbw=12500;
+	config.udpfeed.active = 1;
+	strcpy(config.udpfeed.host, "192.168.42.20:9002");
+	config.udpfeed.ratelimit= 1;
+	config.tcpfeed.active = 0;
+	strcpy(config.tcpfeed.host, "radiosondy.info:14580");
+	// default config consistent with default config.txt: set only first aprs host
+	// strcpy(config.tcpfeed.host2, "wettersonde.net:14580");
+	strcpy(config.tcpfeed.symbol, "/O");
+	config.tcpfeed.highrate = 10;
+	config.kisstnc.active = 0;
+	strcpy(config.ephftp,DEFEPH);
+
+	config.mqtt.active = 0;
+	strcpy(config.mqtt.id, "rdz_sonde_server");
+	config.mqtt.port = 1883;
+	strcpy(config.mqtt.username, "/0");
+	strcpy(config.mqtt.password, "/0");
+	strcpy(config.mqtt.prefix, "rdz_sonde_server/");
+	config.mqtt.report_interval = 60000;
+
+	config.ss.active = 1;
+ 	config.ss.port = 62655;
+ 	strcpy(config.ss.host, "239.255.0.1");
+}
+
+extern struct st_configitems config_list[];
+extern const int N_CONFIG;
+
+void Sonde::checkConfig() {
+	if(config.maxsonde > MAXSONDE) config.maxsonde = MAXSONDE;
+	if(config.hist.mode < 0) config.hist.mode = 0;
+	if(config.hist.mode > 2) config.hist.mode = 2;
+	if(config.sondehub.fiinterval<5) config.sondehub.fiinterval = 5;
+	if(config.sondehub.fimaxdist>700) config.sondehub.fimaxdist = 700;
+	if(config.sondehub.fimaxage>48) config.sondehub.fimaxage = 48;
+	if(config.sondehub.fimaxdist==0) config.sondehub.fimaxdist = 150;
+	if(config.sondehub.fimaxage==0) config.sondehub.fimaxage = 2;
+	// legacy ephftp: old-style %04d/%03d/%02d → replace with new default ($Y $D $y)
+	if(!strchr(sonde.config.ephftp,'$')) strcpy(sonde.config.ephftp,DEFEPH);
+	switch(strlen(config.beaconsym)) {
+		case 0: case 1:
+			strcpy(config.beaconsym,"/`/("); // default: dish antenne, mobile sat station
+			break;
+		case 2: case 3:
+			strcpy(config.beaconsym+2, "/(");  // default sym2: mobile sat station
+	}
+}
+void Sonde::setConfig(const char *cfg) {
+	while(*cfg==' '||*cfg=='\t') cfg++;
+	if(*cfg=='#') return;
+	char *s = strchr(cfg,'=');
+	if(!s) return;
+	char *val = s+1;
+	*s=0; s--;
+	while(s>cfg && (*s==' '||*s=='\t')) { *s=0; s--; }
+	//LOG_D(TAG, "configuration option '%s'=%s \n", cfg, val);
+
+	// new code: use config_list to find config entry...
+	int i;
+	for(i=0; i<N_CONFIG; i++) {
+		if(strcmp(cfg, config_list[i].name)!=0) continue;
+
+		if(config_list[i].type>0) {  // string with that length
+			strlcpy((char *)config_list[i].data, val, config_list[i].type+1);
+			break;
+		} 
+		switch(config_list[i].type) {
+		case 0:   // integer
+		case -4:  // integer (with "touch button" checkbox in web form)
+		case -3:  // integer (boolean on/off swith in web form)
+		case -2:  // integer (ID type)
+			*(int *)config_list[i].data = atoi(val);
+			break;
+		case -7:  // double
+		{
+			char *end=nullptr;
+			double d = strtod(val,&end);
+			if(end==val || *end || !std::isfinite(d)) d = NAN;
+			*(double *)config_list[i].data = d;
+			break;
+		}
+		case -6:  // display list
+		{
+			int idx = 0;
+			char *ptr;
+			while(val && idx<28) {
+				ptr = strchr(val,',');
+				if(ptr) *ptr = 0;
+				config.display[idx++] = atoi(val);
+				val = ptr?ptr+1:NULL;
+			}
+			config.display[idx] = -1;
+			break;
+		}
+		default:
+			// skipping non-supported types
+			break;
+		}
+
+		break;
+	}
+	if(i==N_CONFIG) {
+		LOG_E(TAG, "Invalid config option '%s'=%s \n", cfg, val);
+	}
+}
+
+void Sonde::setIP(String ip, bool AP) {
+	ipaddr = ip;
+	isAP = AP;
+}
+
+void Sonde::clearSonde() {
+	nSonde = 0;
+}
+void Sonde::addSonde(float frequency, SondeType type, int active, char *launchsite)  {
+	if(nSonde>=config.maxsonde) {
+		LOG_E(TAG, "Cannot add another sonde, MAXSONDE reached");
+		return;
+	}
+	LOG_I(TAG, "Adding %f - %d - %d - %s\n", frequency, type, active, launchsite);
+	// reset all data if type or frequency has changed
+	if(type != sondeList[nSonde].type || frequency != sondeList[nSonde].freq) {
+		//TODO: Check for potential race condition with decoders
+		// do not clear extra while decoder is potentiall still accessing it!
+		if(sondeList[nSonde].extra) free(sondeList[nSonde].extra);
+			memset(&sondeList[nSonde], 0, sizeof(SondeInfo));
+		sondeList[nSonde].type = type;
+		sondeList[nSonde].d.typestr[0] = 0;
+		sondeList[nSonde].freq = frequency;
+		memcpy(sondeList[nSonde].rxStat, "\x3\x3\x3\x3\x3\x3\x3\x3\x3\x3\x3\x3\x3\x3\x3\x3\x3\x3", 18); // unknown/undefined
+		clearAllData(sondeList+nSonde);
+	}
+	sondeList[nSonde].active = active;
+	strncpy(sondeList[nSonde].launchsite, launchsite, 17);	
+	nSonde++;
+}
+
+void Sonde::markViewChange() {
+	lastViewChangeMs = millis();
+}
+
+// called by updateState (only)
+void Sonde::nextConfig() {
+	currentSonde++;
+	if(currentSonde>=config.maxsonde) {
+		currentSonde=0;
+	}
+	// Skip non-active entries (but don't loop forever if there are no active ones)
+	for(int i=0; i<config.maxsonde - 1; i++) {
+		if(!sondeList[currentSonde].active) {
+			currentSonde++;
+			if(currentSonde>=config.maxsonde) currentSonde=0;
+		}
+	}
+	markViewChange();
+}
+void Sonde::nextRxSonde() {
+	rxtask.currentSonde++;
+	if(rxtask.currentSonde>=config.maxsonde) {
+		rxtask.currentSonde=0;
+	}
+	for(int i=0; i<config.maxsonde - 1; i++) {
+		if(!sondeList[rxtask.currentSonde].active) {
+			rxtask.currentSonde++;
+			if(rxtask.currentSonde>=config.maxsonde) rxtask.currentSonde=0;
+		}
+	}
+	LOG_D(TAG, "nextRxSonde: %d\n", rxtask.currentSonde);
+}
+void Sonde::nextRxFreq(int addkhz) {
+	// last entry is for the variable frequency
+	rxtask.currentSonde = nSonde - 1;
+	sondeList[rxtask.currentSonde].active = 1;
+	sondeList[rxtask.currentSonde].freq += addkhz*0.001;
+	if(sondeList[rxtask.currentSonde].freq>406)
+		sondeList[rxtask.currentSonde].freq = 400;
+	LOG_D(TAG, "nextRxFreq: %d\n", rxtask.currentSonde);
+}
+SondeInfo *Sonde::si() {
+	return &sondeList[currentSonde];
+}
+
+void Sonde::setup() {
+	if(rxtask.currentSonde<0 || rxtask.currentSonde>=config.maxsonde) {
+		LOG_E(TAG, "Invalid rxtask.currentSonde: %d\n", rxtask.currentSonde);
+		rxtask.currentSonde = 0;
+		for(int i=0; i<config.maxsonde - 1; i++) {
+			if(!sondeList[rxtask.currentSonde].active) {
+				rxtask.currentSonde++;
+				if(rxtask.currentSonde>=config.maxsonde) rxtask.currentSonde=0;
+			}
+		}
+		sonde.currentSonde = rxtask.currentSonde;
+		markViewChange();
+	}
+
+	// update receiver config
+	LOG_I(TAG, "Sonde::setup() start on index %d\n", rxtask.currentSonde);
+	switch(sondeList[rxtask.currentSonde].type) {
+	case STYPE_RS41:
+		rs41.setup(sondeList[rxtask.currentSonde].freq * 1000000);
+		break;
+	case STYPE_DFM:
+		dfm.setup( sondeList[rxtask.currentSonde].freq * 1000000, sondeList[rxtask.currentSonde].type );
+		break;
+	case STYPE_RS92:
+#if FEATURE_RS92
+		rs92.setup( sondeList[rxtask.currentSonde].freq * 1000000);
+#endif
+		break;
+	case STYPE_M10:
+	case STYPE_M20:
+	case STYPE_M10M20:
+		m10m20.setup( sondeList[rxtask.currentSonde].freq * 1000000);
+		break;
+	case STYPE_MP3H:
+		mp3h.setup( sondeList[rxtask.currentSonde].freq * 1000000);
+		break;
+	}
+	// debug
+	int freq = (int)radio.getFrequency();
+	int afcbw = (int)radio.getAFCBandwidth();
+	int rxbw = (int)radio.getRxBandwidth();
+	LOG_I(TAG, "Sonde::setup() done: Type %s Freq %f, AFC BW: %d, RX BW: %d\n", sondeTypeStr[sondeList[rxtask.currentSonde].type], 0.000001*freq, afcbw, rxbw);
+
+	// reset rxtimer / norxtimer state
+	sonde.sondeList[sonde.currentSonde].lastState = -1;
+}
+
+extern void flashLed(int ms);
+
+static cuf::ScanPolicy cufScan;
+static std::atomic<int> cufLockedChannel{-1};
+static std::atomic<bool> cufRxHandoff{false};
+void cufFinishReceive(){cufRxHandoff.store(false,std::memory_order_release);}
+bool cufWaitForReport(){return cufRxHandoff.load(std::memory_order_acquire);}
+int cufAutoLockedChannel() { return cufLockedChannel.load(); }
+
+void Sonde::receive() {
+	uint16_t res = 0;
+	SondeInfo *si = &sondeList[rxtask.currentSonde];
+	switch(si->type) {
+	case STYPE_RS41:
+		res = rs41.receive();
+		break;
+	case STYPE_RS92:
+#if FEATURE_RS92
+		res = rs92.receive();
+#endif
+		break;
+	case STYPE_M10:
+	case STYPE_M20:
+	case STYPE_M10M20:
+		res = m10m20.receive();
+		break;
+	case STYPE_DFM:
+		res = dfm.receive();
+		break;
+	case STYPE_MP3H:
+		res = mp3h.receive();
+		break;
+	}
+
+	// state information for RX_TIMER / NORX_TIMER events
+	if(res==RX_OK || res==RX_ERROR || res==RX_NOPOS) {  // something was received...
+		si->lastRx = millis();
+		flashLed( (res==RX_OK)?700:100);
+		if(si->lastState != 1) {
+			si->rxStart = millis();
+			si->lastState = 1;
+			sonde.dispsavectlON();
+		}
+		if(res==RX_OK) {
+			const char *typestr = si->d.typestr[0] ? si->d.typestr : sondeTypeStr[si->type];
+			LOG_I(TAG, "%s idx=%d id=%s frame=%u lat=%.5f lon=%.5f alt=%.0f rssi=%d (~%.0fdBm) afc=%ld Hz",
+				typestr, rxtask.currentSonde,
+				si->d.id[0] ? si->d.id : "?",
+				(unsigned)si->d.frame,
+				si->d.lat, si->d.lon, si->d.alt,
+				si->rssi, -((float)si->rssi / 2),
+				(long)si->afc);
+		} else {
+			LOG_D(TAG, "receive %s idx=%d", (res<=3)?RXstr[res]:"?", rxtask.currentSonde);
+		}
+	} else { // RX Timeout
+		if(si->lastState != 0) {
+			si->norxStart = millis();
+			si->lastState = 0;
+			LOG_I(TAG, "timeout idx=%d @ %.3f MHz rssi=%d (~%.0fdBm)",
+				rxtask.currentSonde, si->freq,
+				si->rssi, -((float)si->rssi / 2));
+		} else {
+			LOG_D(TAG, "timeout idx=%d @ %.3f MHz rssi=%d",
+				rxtask.currentSonde, si->freq, si->rssi);
+		}
+	}
+
+	// we should handle timer events here, because after returning from receive,
+	// we'll directly enter setup
+	rxtask.receiveSonde = rxtask.currentSonde; // pass info about decoded sonde to main loop
+
+	int event = getKeyPressEvent();
+	const bool manualEvent = event != EVT_NONE;
+	if (!event) event = timeoutEvent(si);
+	else sonde.dispsavectlON();
+	int action = (event==EVT_NONE) ? ACT_NONE : 
+                     (event==EVT_RINEX) ? ACT_RINEX_UPDATE : 
+		     (event==EVT_FORMAT) ? ACT_FORMAT_SD : disp.layout->actions[event];
+	// Automatic scanning/held auto-lock only. Manual buttons take precedence.
+	const bool scanMode = disp.layoutIdx == config.display[0];
+	const bool manualOverride=manualEvent && (action==ACT_DISPLAY_SCANNER || action==ACT_DISPLAY_WIFI || action==ACT_DISPLAY_SPECTRUM || action==ACT_DISPLAY_DEFAULT || ACT_IS_FREQ_CHANGE(action) && action!=ACT_NONE);
+	if (manualOverride || (cufScan.locked() >= 0 && rxtask.currentSonde != cufScan.locked())) cufScan.clear();
+	if (!manualEvent && config.cufScanAltitude > 0 && (scanMode || cufScan.locked() >= 0)) {
+		const auto &d=si->d;
+		const bool fresh = d.validID && VALIDPOS(d.validPos) && VALIDALT(d.validPos) && VALIDVS(d.validPos) && !(d.validPos & 0x80);
+		cuf::Observation o{rxtask.currentSonde,d.id,res==RX_OK || res==RX_NOPOS, res==RX_OK && fresh,d.alt,d.vs,VALIDHS(d.validPos)?d.hs:NAN};
+		auto decision=cufScan.observe(o,millis(),config.cufScanAltitude);
+		if(decision==cuf::ScanAction::Lock) action=ACT_DISPLAY_DEFAULT;
+		else if(decision==cuf::ScanAction::Stay) action=ACT_NONE;
+		else if(decision==cuf::ScanAction::Release) action=ACT_DISPLAY_SCANNER;
+		else if(res==RX_OK || res==RX_NOPOS || res==RX_ERROR) {action=ACT_NEXTSONDE; if(res==RX_OK) cufRxHandoff.store(true,std::memory_order_release);}
+	} else if(config.cufScanAltitude <= 0) cufScan.clear();
+	cufLockedChannel.store(cufScan.locked());
+	if(action!=ACT_NONE) { LOG_I(TAG, "event %x: action is %x", event, action); }
+	// If action is to move to a different sonde index, we do update things here, set activate
+	// to force the sx1278 task to call sonde.setup(), and pass information about sonde to
+	// main loop (display update...)
+	if(action == ACT_DISPLAY_SCANNER || action == ACT_NEXTSONDE || action==ACT_PREVSONDE || (action>64&&action<128) ) {
+		// handled here...
+		if(action==ACT_DISPLAY_SCANNER) {
+			// nothing to do here, be re-call setup() for M10/M20 for repeating AFC
+		}
+		else {
+			if(action==ACT_NEXTSONDE||action==ACT_PREVSONDE)
+				nextRxSonde();
+			else
+				nextRxFreq( action-64 );
+			action = ACT_SONDE(rxtask.currentSonde);
+		}
+		if(rxtask.activate==-1) {
+			// race condition here. maybe better use mutex. TODO
+			rxtask.activate = ACT_SONDE(rxtask.currentSonde);
+		}
+	}
+	LOG_D(TAG, "Sonde:receive(): result %d (%s), event %02x => action %02x", res, (res<=3)?RXstr[res]:"?", event, action);
+	res = (action<<8) | (res&0xff);
+	// let waitRXcomplete resume...
+	rxtask.receiveResult = res;
+}
+
+// return (action<<8) | (rxresult)
+uint16_t Sonde::waitRXcomplete() {
+	uint16_t res=0;
+	uint32_t t0 = millis();
+rxloop:
+	while( (pmu_irq!=1) && rxtask.receiveResult==0xFFFF && millis()-t0 < 3000) { delay(50); }
+	if( pmu_irq ) {
+		handlePMUirq();
+		if(pmu_irq!=2) goto rxloop;
+	}
+	if( rxtask.receiveResult == RX_UPDATERSSI ) {
+		rxtask.receiveResult = 0xFFFF;
+		//LOG_D(TAG, "RSSI update: %d/2", sonde.si()->rssi);
+		disp.updateDisplayRSSI();
+		goto rxloop;
+	}
+
+	if( rxtask.receiveResult==0xFFFF) {
+		LOG_I(TAG, "TIMEOUT in waitRXcomplete. Should never happen!");
+		res = RX_TIMEOUT;
+	} else {
+		res = rxtask.receiveResult;
+	}
+	rxtask.receiveResult = 0xFFFF;
+	/// TODO: THis has caused an exception when swithcing back to spectrumm...
+	LOG_D(TAG, "waitRXcomplete returning %04x (%s)", res, (res&0xff)<4?RXstr[res&0xff]:"");
+	// currently used only by RS92
+	switch(sondeList[rxtask.receiveSonde].type) {
+	case STYPE_RS41:
+		rs41.waitRXcomplete();
+		break;
+	case STYPE_RS92:
+#if FEATURE_RS92
+		rs92.waitRXcomplete();
+#endif
+		break;
+	case STYPE_M10:
+	case STYPE_M20:
+	case STYPE_M10M20:
+		m10m20.waitRXcomplete();
+		break;
+	case STYPE_DFM:
+		dfm.waitRXcomplete();
+		break;
+	case STYPE_MP3H:
+		mp3h.waitRXcomplete();
+		break;
+	}
+	memmove(sonde.si()->rxStat+1, sonde.si()->rxStat, 17);
+	sonde.si()->rxStat[0] = res;
+	return res;
+}
+
+uint8_t Sonde::timeoutEvent(SondeInfo *si) {
+	uint32_t now = millis();
+#if 0
+	LOG_I(TAG, "Timeout check: %d - %d vs %d; %d - %d vs %d; %d - %d vs %d; lastState: %d\n",
+		now, si->viewStart, disp.layout->timeouts[0],
+		now, si->rxStart, disp.layout->timeouts[1],
+		now, si->norxStart, disp.layout->timeouts[2], si->lastState);
+#endif
+	if(disp.layout->timeouts[0]>=0 && now - si->viewStart >= disp.layout->timeouts[0]) {
+		LOG_I(TAG, "Sonde::timeoutEvent: View\n");
+		return EVT_VIEWTO;
+	}
+	if(si->lastState==1 && disp.layout->timeouts[1]>=0 && now - si->rxStart >= disp.layout->timeouts[1]) {
+		LOG_I(TAG, "Sonde::timeoutEvent: RX\n");
+		return EVT_RXTO;
+	}
+	if(si->lastState==0 && disp.layout->timeouts[2]>=0 && now - si->norxStart >= disp.layout->timeouts[2]) {
+		LOG_I(TAG, "Sonde::timeoutEvent: NORX\n");
+		return EVT_NORXTO;
+	}
+	return 0;
+}
+
+uint8_t Sonde::updateState(uint8_t event) {
+	//LOG_I(TAG, "Sonde::updateState for event %02x\n", event);
+	// No change
+	if(event==ACT_NONE) return 0xFF;
+
+	// In all cases (new display mode, new sonde) we reset the mode change timers
+	sonde.sondeList[sonde.currentSonde].viewStart = millis();
+	sonde.sondeList[sonde.currentSonde].lastState = -1;
+
+	// Moving to a different display mode
+	if (event==ACT_DISPLAY_SPECTRUM || event==ACT_DISPLAY_WIFI) {
+		// main loop will call setMode() and disable sx1278 background task
+		return event;
+	}
+	int n = event;
+	if(event==ACT_DISPLAY_DEFAULT) {
+		n = config.display[1];
+	} else if(event==ACT_DISPLAY_SCANNER) {
+		n= config.display[0];
+	} else if(event==ACT_DISPLAY_NEXT) {
+		int i;
+		for(i=0; config.display[i]!=-1; i++) {
+			if(config.display[i] == disp.layoutIdx) break;
+		}
+		if(config.display[i]==-1 || config.display[i+1]==-1) {
+			//unknown index, or end of list => loop to start
+			n = config.display[1];
+		} else {
+			n = config.display[i+1];
+		}
+	}
+	if(n>=0 && n<ACT_MAXDISPLAY) {
+		if(n>=disp.nLayouts) {
+			LOG_I(TAG, "WARNNG: next layout out of range");
+			n = config.display[1];
+		}
+		LOG_I(TAG, "Setting display mode %d\n", n);
+		disp.setLayout(n);
+		sonde.clearDisplay();
+		return 0xFF;
+	}
+
+	// Moving to a different value for currentSonde
+	// TODO: THis should be done in sx1278 task, not in main loop!!!!!
+	if(event==ACT_NEXTSONDE) {
+		sonde.nextConfig();
+		LOG_I(TAG, "advancing to next sonde %d\n", sonde.currentSonde);
+		return event;
+	}
+	if (event==ACT_PREVSONDE) {
+		// TODO
+		LOG_I(TAG, "previous not supported, advancing to next sonde\n");
+		sonde.nextConfig();
+		return ACT_NEXTSONDE;
+	}
+        if (event==ACT_RINEX_UPDATE) {
+                return ACT_RINEX_UPDATE;
+        }
+	if (event==ACT_FORMAT_SD) {
+		return ACT_FORMAT_SD;
+	}
+	if(event&0x80) {
+		sonde.currentSonde = (event&0x7F);
+		sonde.markViewChange();
+		return ACT_NEXTSONDE;
+	}
+	return 0xFF;
+}
+
+void Sonde::clearAllData(SondeInfo *si) {
+	si->lastRx = 0;
+	// set everything to 0
+	memset(&(si->d), 0, sizeof(SondeData));
+	// set floats to NaN
+	si->d.lat = si->d.lon = si->d.alt = si->d.vs = si->d.hs = si->d.dir = NAN;
+	si->d.temperature = si->d.tempRHSensor = si->d.relativeHumidity = si->d.pressure = si->d.batteryVoltage = NAN;
+}
+
+void Sonde::updateDisplayPos() {
+	disp.updateDisplayPos();
+}
+
+void Sonde::updateDisplayPos2() {
+	disp.updateDisplayPos2();
+}
+
+void Sonde::updateDisplayID() {
+	disp.updateDisplayID();
+}
+	
+void Sonde::updateDisplayRSSI() {
+	disp.updateDisplayRSSI();
+}
+
+void Sonde::updateStat() {
+	disp.updateStat();
+}
+
+void Sonde::updateDisplayRXConfig() {
+	disp.updateDisplayRXConfig();
+}
+
+void Sonde::updateDisplayIP() {
+	disp.updateDisplayIP();
+}
+
+void Sonde::updateDisplay()
+{
+	disp.updateDisplay();
+}
+
+void Sonde::clearDisplay() {
+	disp.rdis->clear();
+}
+
+void Sonde::dispsavectlON() {
+	disp.dispsavectlON();
+}
+
+void Sonde::dispsavectlOFF(int rxactive) {
+	disp.dispsavectlOFF(rxactive);
+}
+
+
+SondeType Sonde::realType(SondeInfo *si) {
+	if(TYPE_IS_METEO(si->type) && si->d.subtype>0 ) { return si->d.subtype==1 ? STYPE_M10:STYPE_M20; }
+	else return si->type;
+}
+
+Sonde sonde = Sonde();

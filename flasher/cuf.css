@@ -1,0 +1,162 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+/* What all CUFSonde pages share: colours, type, buttons, fields, section heads. The receiver's own web
+   UI imports this file (web/src/style.css) and the install and USB set-up pages link to it. It lives
+   here because this folder is published as it is, without a build. */
+
+:root {
+  color-scheme: light;
+  --paper: #fcfcf9;
+  --paper-2: #f0f2ea;
+  --ink: #161616;
+  --ink-2: #4a4a44;
+  --ink-3: #5f5f58;
+  --rule: #d3d2c6;
+  --frame: #161616;
+  --contour: #a8541a;
+  --water: #0a6fb0;
+  --overprint: #b0228c;
+  --overprint-ink: #8f1a72;
+  --overprint-soft: #f7e3f1;
+  --on-overprint: #fff;
+  --danger: #b3261e;
+  --good: #2f7420;
+
+  --band-scan: #ffd27a;
+  --band-scan-ink: #161616;
+  --band-lock: #b0228c;
+  --band-lock-ink: #fff;
+  --band-hold: #0a6fb0;
+  --band-hold-ink: #fff;
+  --band-sweep: #c2e2ad;
+  --band-sweep-ink: #161616;
+
+  --radius: 4px;
+  --tap: 44px;
+  --edge: 16px;
+  --mono: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace;
+
+  accent-color: var(--overprint);
+  font: 16px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-variant-numeric: tabular-nums;
+  -webkit-text-size-adjust: 100%;
+}
+
+/* The same map at night: read in a dark car, so nothing is bright except the text. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --paper: #171b16; --paper-2: #222820; --ink: #f0f1e8; --ink-2: #c6c9bb; --ink-3: #a5a99a;
+    --rule: #3c4338; --frame: #8d9284; --contour: #d79061; --water: #84c0ea;
+    --overprint: #b83a97; --overprint-ink: #f0a6dc; --overprint-soft: #40223a; --danger: #ff9d93; --good: #9fd58a;
+    --band-scan: #55400f; --band-scan-ink: #ffe5ae; --band-lock: #8f1a72; --band-hold: #0b4f7c;
+    --band-sweep: #2d4a22; --band-sweep-ink: #dcf1ce;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --paper: #171b16; --paper-2: #222820; --ink: #f0f1e8; --ink-2: #c6c9bb; --ink-3: #a5a99a;
+  --rule: #3c4338; --frame: #8d9284; --contour: #d79061; --water: #84c0ea;
+  --overprint: #b83a97; --overprint-ink: #f0a6dc; --overprint-soft: #40223a; --danger: #ff9d93; --good: #9fd58a;
+  --band-scan: #55400f; --band-scan-ink: #ffe5ae; --band-lock: #8f1a72; --band-hold: #0b4f7c;
+  --band-sweep: #2d4a22; --band-sweep-ink: #dcf1ce;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+* { scrollbar-color: var(--rule) transparent; }
+[hidden] { display: none !important; }
+html, body { margin: 0; background: var(--paper); color: var(--ink); }
+body { caret-color: var(--overprint); }
+::selection { background: var(--overprint-soft); color: var(--overprint-ink); }
+:focus-visible { outline: 3px solid var(--overprint-ink); outline-offset: 2px; border-radius: 2px; }
+
+h1, h2, h3, p, dl, dd, ul, ol { margin: 0; }
+ul, ol { padding: 0; list-style: none; }
+h1, h2, h3 { line-height: 1.2; text-wrap: balance; }
+h1 { font-size: 1.5rem; font-weight: 750; letter-spacing: -0.015em; }
+h2 { font-size: 1.125rem; font-weight: 700; }
+p { max-width: 68ch; text-wrap: pretty; }
+a { color: var(--water); text-underline-offset: 0.18em; text-decoration-thickness: 1px; }
+a:hover { text-decoration-thickness: 2px; }
+/* For screen readers: the page name is already visible in the tabs. */
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.muted { color: var(--ink-3); }
+.ok { color: var(--good); }
+.err { color: var(--danger); }
+.mono { font-family: var(--mono); font-size: 0.95em; letter-spacing: -0.01em; }
+.note { max-width: 56ch; font-size: 0.875rem; color: var(--ink-3); }
+
+svg { fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+
+/* ---- controls --------------------------------------------------------------------------- */
+
+button, .button {
+  font: inherit; font-weight: 650; min-height: var(--tap); padding: 0 14px;
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; text-align: center;
+  border: 1.5px solid var(--frame); border-radius: var(--radius);
+  background: var(--paper); color: var(--ink); text-decoration: none; cursor: pointer; touch-action: manipulation;
+  transition: background-color 150ms;
+}
+button:hover, .button:hover { background: var(--paper-2); }
+button:active, .button:active { background: var(--rule); }
+button.primary, .button.primary { background: var(--overprint); border-color: var(--overprint); color: var(--on-overprint); }
+button.primary:hover, .button.primary:hover { background: color-mix(in srgb, var(--overprint) 88%, #000); }
+button.danger { border-color: var(--danger); color: var(--danger); }
+button.quiet { border-color: transparent; background: transparent; color: var(--ink-2); font-weight: 600; text-decoration: underline; text-underline-offset: 0.2em; }
+button:disabled, button.primary:disabled:hover { background: var(--paper-2); border-color: var(--rule); color: var(--ink-3); cursor: not-allowed; }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.actions > .grow { flex: 1; }
+
+label { font-weight: 600; }
+input[type="text"], input[type="password"], select {
+  font: inherit; width: 100%; min-height: var(--tap); padding: 0 11px;
+  border: 1.5px solid var(--ink-3); border-radius: var(--radius); background: var(--paper); color: var(--ink);
+}
+input:hover, select:hover { border-color: var(--ink); }
+input::placeholder { color: var(--ink-3); opacity: 1; }
+input[type="text"]:focus-visible, input[type="password"]:focus-visible, select:focus-visible { outline-offset: 0; border-radius: var(--radius); }
+input[aria-invalid="true"] { border-color: var(--danger); border-width: 2px; }
+input:disabled { background: var(--paper-2); color: var(--ink-3); cursor: not-allowed; }
+input[type="checkbox"], input[type="radio"] { width: 24px; height: 24px; margin: 0; flex: none; }
+input[type="file"] { font: inherit; width: 100%; min-height: var(--tap); }
+input[type="file"]::file-selector-button {
+  font: inherit; font-weight: 650; min-height: var(--tap); margin-right: 12px; padding: 0 14px;
+  border: 1.5px solid var(--frame); border-radius: var(--radius); background: var(--paper); color: var(--ink); cursor: pointer;
+}
+input[type="file"]:disabled::file-selector-button { background: var(--paper-2); border-color: var(--rule); color: var(--ink-3); }
+progress { display: block; width: 100%; height: 12px; }
+
+
+.field { display: grid; gap: 4px; }
+.field + .field, .check + .field, .field + .check, .check + .check { margin-top: 16px; }
+.check { display: grid; grid-template-columns: 24px 1fr; gap: 0 12px; align-items: center; }
+.check label { padding: 10px 0; }
+.check .note { grid-column: 2; margin-top: -6px; }
+.with-unit { display: flex; align-items: center; gap: 8px; }
+.with-unit input { max-width: 11rem; }
+.with-unit span { color: var(--ink-3); }
+.secret { display: flex; gap: 8px; }
+.secret input { flex: 1; min-width: 0; }
+.remove { display: inline-flex; align-items: center; gap: 10px; min-height: var(--tap); font-weight: 500; }
+
+
+/* ---- page head and sections --------------------------------------------------------------- */
+
+.page-head { margin-bottom: 20px; }
+.page-head p { margin-top: 6px; color: var(--ink-2); }
+.block { margin-top: 32px; }
+.block > h2 { padding-bottom: 8px; margin-bottom: 14px; border-bottom: 1.5px solid var(--frame); }
+.block > p { margin-bottom: 12px; color: var(--ink-2); }
+
+summary { cursor: pointer; min-height: var(--tap); display: flex; align-items: center; gap: 8px; font-weight: 600; list-style: none; }
+summary::-webkit-details-marker { display: none; }
+summary::after { content: ""; width: 9px; height: 9px; margin: -4px 4px 0 auto; flex: none; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+details[open] > summary::after { transform: rotate(225deg); margin-top: 4px; }
+summary:hover { background: var(--paper-2); }
+
+@media (min-width: 900px) {
+  :root { --edge: 24px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; }
+}

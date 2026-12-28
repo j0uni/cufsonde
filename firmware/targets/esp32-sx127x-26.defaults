@@ -1,0 +1,5 @@
+# Classic ESP32, 26 MHz crystal, SX1276/78 (early Heltec V1 / TTGO v1 class).
+# The bootloader is built from source with the same crystal setting.
+CONFIG_IDF_TARGET="esp32"
+CONFIG_XTAL_FREQ_26=y
+CONFIG_CUF_RADIO_SX127X=y

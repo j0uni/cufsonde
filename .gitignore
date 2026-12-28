@@ -1,0 +1,76 @@
+# Prerequisites
+*.d
+
+# Compiled Object files
+*.slo
+*.lo
+*.o
+*.obj
+
+# Precompiled Headers
+*.gch
+*.pch
+
+# Compiled Dynamic libraries
+*.so
+*.dylib
+*.dll
+
+# Fortran module files
+*.mod
+*.smod
+
+# Compiled Static libraries
+*.lai
+*.la
+*.a
+*.lib
+
+# Executables
+*.exe
+*.out
+*.app
+
+.vscode
+
+local-doc
+__pycache__
+.venv
+.DS_Store
+
+.c*
+.d*
+notes
+.removed
+
+web/node_modules/
+web/dist/
+/flasher/releases/
+
+# CUFSonde 0.2 firmware (ESP-IDF)
+/firmware/build/
+/firmware/sdkconfig
+/firmware/sdkconfig.old
+/firmware/managed_components/
+# dependencies.lock.<chip> are committed (see firmware/CMakeLists.txt); this one is not used.
+/firmware/dependencies.lock
+
+# CUFSonde 0.2 web UI build (npm --prefix web run build)
+/firmware/www/
+
+# Signed release packages made locally
+/firmware/build-release/
+/release-packages/
+/signed-release/
+
+# Private keys; only the public release key belongs here
+*.pem
+!/firmware/release-key.pub.pem
+
+# Flash backups of real devices (may contain Wi-Fi credentials)
+/backups/
+
+# CUFSonde 0.2 signed update: local release settings, pinned key and CA, provisioned builds
+/firmware/build-ota/
+/firmware/bench/sdkconfig
+/firmware/bench/sdkconfig.old

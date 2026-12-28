@@ -1,0 +1,55 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+name: Nightly firmware
+on:
+  schedule:
+    - cron: '24 2 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: cuf-nightly
+  cancel-in-progress: false
+
+jobs:
+  changes:
+    if: github.repository == 'j0uni/cufsonde' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    outputs:
+      build: ${{ steps.check.outputs.build }}
+    steps:
+      - id: check
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          endpoint="repos/$GITHUB_REPOSITORY/releases/tags/nightly"
+          if release=$(gh api "$endpoint" 2>gh-error); then
+            body=$(jq -r '.body // ""' <<<"$release")
+            previous=$(sed -nE 's/^<!-- cuf-nightly-commit:([0-9a-f]{40}) -->$/\1/p' <<<"$body")
+            if [[ "$previous" =~ ^[0-9a-f]{40}$ ]]; then
+              if [[ "$previous" == "$GITHUB_SHA" ]]; then
+                echo 'build=false' >>"$GITHUB_OUTPUT"
+                exit 0
+              fi
+              ahead=$(gh api "repos/$GITHUB_REPOSITORY/compare/$previous...$GITHUB_SHA" --jq .ahead_by)
+              if [[ "$ahead" == 0 ]]; then
+                echo 'build=false' >>"$GITHUB_OUTPUT"
+                exit 0
+              fi
+            fi
+          elif ! grep -q 'HTTP 404' gh-error; then
+            cat gh-error >&2
+            exit 1
+          fi
+          echo 'build=true' >>"$GITHUB_OUTPUT"
+  publish:
+    needs: changes
+    if: needs.changes.outputs.build == 'true'
+    permissions:
+      contents: write
+    uses: ./.github/workflows/fw-publish.yml
+    with:
+      channel: dev
+    secrets:
+      CUF_RELEASE_KEY: ${{ secrets.CUF_RELEASE_KEY }}

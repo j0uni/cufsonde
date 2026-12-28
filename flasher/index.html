@@ -1,0 +1,87 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="description" content="Install the CUFSonde radiosonde receiver firmware on an ESP32 board over USB, from the browser.">
+  <title>Install CUFSonde</title>
+  <link rel="icon" href="data:,">
+  <meta name="theme-color" content="#fcfcf9" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#171b16" media="(prefers-color-scheme: dark)">
+  <link rel="stylesheet" href="cuf.css">
+  <link rel="stylesheet" href="flasher.css">
+</head>
+<body>
+  <nav class="site-nav" aria-label="Pages">
+    <span>CUFSonde</span>
+    <a href="index.html" aria-current="page">Install</a>
+    <a href="configure.html">USB set-up</a>
+  </nav>
+
+  <main class="page">
+    <header class="page-head">
+      <h1>Install CUFSonde on a receiver board</h1>
+      <p>This page writes the CUFSonde radiosonde receiver firmware to an ESP32 board through a USB cable. Installing replaces everything on the board, saved settings included.</p>
+    </header>
+
+    <noscript><p class="notice err">This page needs JavaScript to read the package list and to reach the USB port.</p></noscript>
+    <p class="notice warn" id="browser" role="alert" hidden></p>
+
+    <section class="block" aria-labelledby="h-choose">
+      <h2 id="h-choose">1. Choose your board</h2>
+      <p>The board must have the <strong>433 MHz</strong> radio, because sondes transmit on 400 to 406 MHz. A board for 868 or 915 MHz looks the same but hardly hears them. The number is on the radio module, on a sticker or in the order.</p>
+      <fieldset>
+        <legend class="vh">Boards</legend>
+        <div class="boards" id="boards"></div>
+        <p class="notice" id="list-status" role="status">Loading the package list…</p>
+      </fieldset>
+
+      <details id="by-package">
+        <summary>My board is not here</summary>
+        <p>Choose by what is on the board. The processor, the radio chip and the crystal must all match.</p>
+        <fieldset>
+          <legend class="note">Packages on this server</legend>
+          <div class="packages" id="packages"></div>
+        </fieldset>
+        <p>If you do not know the crystal, start with the 40 MHz package. With the wrong crystal the receiver does not start properly and its <code>CUFSonde</code> Wi-Fi network never appears. Then install the other package over it.</p>
+        <p>For a custom ESP32 board with a 40 MHz crystal and an SX127x radio, choose the custom board above and enter the pins after installing.</p>
+      </details>
+    </section>
+
+    <section class="block" aria-labelledby="h-install">
+      <h2 id="h-install">2. Check the package and install</h2>
+      <p class="note" id="chosen">No board chosen yet.</p>
+      <label class="check"><input id="accept" type="checkbox"> <span>This is my board, and I accept that everything on the board is replaced.</span></label>
+      <div class="actions"><button type="button" class="primary" id="prepare" disabled>Check package</button></div>
+      <p class="notice" id="status" role="status"></p>
+      <div id="install" hidden>
+        <p>Connect the board with a USB data cable, then choose its serial port in the browser's dialog.</p>
+        <esp-web-install-button id="installer">
+          <button type="button" class="primary" slot="activate">Install over USB</button>
+          <span slot="unsupported">This browser cannot reach USB serial devices. Use Chrome or Edge on a computer.</span>
+          <span slot="not-allowed">Installing needs an HTTPS or localhost address.</span>
+        </esp-web-install-button>
+      </div>
+      <p class="note">Before the install button appears, the page downloads the package and checks its size, its SHA-256 sum and that it was built for the right processor. USB can tell an ESP32 from an ESP32-S3, but not the crystal or the radio. The same bytes are then written to the board.</p>
+    </section>
+
+    <section class="block" aria-labelledby="h-after">
+      <h2 id="h-after">3. After installing</h2>
+      <ol>
+        <li>The board restarts. With no Wi-Fi network saved it opens its own network <code>CUFSonde</code>, password <code>CUFSonde-setup</code>.</li>
+        <li>Join that network with a phone or computer and open <a href="http://192.168.4.1/">http://192.168.4.1</a>.</li>
+        <li>Under Setup, add your Wi-Fi network (Wi-Fi) and the frequencies to listen to (Frequencies). A new installation has no channels, so it receives nothing until you add one.</li>
+      </ol>
+      <p id="no-webui" class="notice warn" hidden>The chosen package does not contain the web pages, so the address above shows nothing. Use USB set-up instead.</p>
+      <p>Or stay on the cable: <a href="configure.html">USB set-up</a> sends the Wi-Fi, station and MQTT settings from this computer.</p>
+    </section>
+
+    <footer>
+      <p>CUFSonde is free software under the GPL. Its decoders and radio code come from <a href="https://github.com/dl9rdz/rdz_ttgo_sonde">rdz_ttgo_sonde</a> by DL9RDZ and contributors. Writing to the board is done by <a href="https://esphome.github.io/esp-web-tools/">ESP Web Tools</a>, served from this page's own folder. The page loads nothing from other servers.</p>
+    </footer>
+  </main>
+  <script type="module" src="install.js"></script>
+</body>
+</html>

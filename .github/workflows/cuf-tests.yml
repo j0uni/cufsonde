@@ -1,0 +1,51 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+name: CUFSonde tests
+on: [push, pull_request, workflow_call]
+permissions:
+  contents: read
+jobs:
+  host-and-web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: '3.12'
+      - run: pip install esptool==5.6.0 littlefs-python==0.19.2
+      - run: scripts/cuf-test.sh
+      - run: npm --prefix web ci && npm --prefix web run build
+      - run: npm install --prefix web --no-save --package-lock=false playwright@1.61.1
+      - run: web/node_modules/.bin/playwright install --with-deps chromium
+      - run: PLAYWRIGHT_MODULE="$PWD/web/node_modules/playwright" node test/cuf_installer_test.mjs
+      - run: PLAYWRIGHT_MODULE="$PWD/web/node_modules/playwright" node test/cuf_usb_setup_test.mjs
+      - run: PLAYWRIGHT_MODULE="$PWD/web/node_modules/playwright" node test/cuf_webui_test.mjs
+  firmware-idf:
+    runs-on: ubuntu-latest
+    container: espressif/idf:v5.5.6
+    strategy:
+      fail-fast: false
+      matrix:
+        target: [esp32-sx127x-40, esp32-sx127x-26, esp32-heltec-v2, esp32s3-sx1262]
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          persist-credentials: false
+      - run: . "$IDF_PATH/export.sh" && scripts/fw-build.sh ${{ matrix.target }}
+        shell: bash
+      - run: . "$IDF_PATH/export.sh" && python scripts/fw-package.py ${{ matrix.target }} && python test/cuf_fw_package_test.py --real ${{ matrix.target }}
+        shell: bash
+  firmware-idf-ota:
+    # Signed update (firmware/components/ota): compile gate with a throw-away key.
+    runs-on: ubuntu-latest
+    container: espressif/idf:v5.5.6
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          persist-credentials: false
+      - run: . "$IDF_PATH/export.sh" && scripts/fw-check-ota-build.sh esp32-sx127x-40
+        shell: bash

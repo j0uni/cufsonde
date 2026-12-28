@@ -1,0 +1,10 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Components from the ESP Component Registry. They are fetched once into
+# firmware/managed_components (git-ignored); the exact versions are pinned in
+# firmware/dependencies.lock.<chip>, which is committed.
+dependencies:
+  idf: ">=5.5"
+  # LittleFS for the read-only web UI image in the `storage` partition.
+  joltwallet/littlefs: "~1.20.0"
+  # mDNS, so that the rdzSonde app finds the receiver (components/feeds).
+  espressif/mdns: "~1.16.0"

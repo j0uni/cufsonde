@@ -1,0 +1,4 @@
+# Classic ESP32, 40 MHz crystal, SX1276/78. Board wiring is selected at boot.
+CONFIG_IDF_TARGET="esp32"
+CONFIG_XTAL_FREQ_40=y
+CONFIG_CUF_RADIO_SX127X=y

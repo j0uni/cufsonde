@@ -1,0 +1,101 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-N5BFt52tOtk4pSLxd7vDSPjKPjRbcZxnLWUkiy0Vhgo='; style-src 'sha256-bqxdluckLPAcHMcxINnP9FtMU8F2sszPaSIb5gb17b4='; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <link rel="icon" href="data:,">
+  <title>CUFSonde phone GPS</title>
+  <style>
+    body { font: 1.125rem system-ui, sans-serif; max-width: 32rem; margin: 3rem auto; padding: 0 1rem; color-scheme: light dark; }
+    button { font: inherit; padding: .65rem 1rem; }
+    strong { overflow-wrap: anywhere; }
+  </style>
+</head>
+<body>
+  <h1>Phone GPS</h1>
+  <p id="recipient" hidden>Share your position with the CUFSonde page at <strong id="address"></strong>.</p>
+  <button id="share" type="button" disabled>Share position</button>
+  <p id="status" role="status"></p>
+  <script>
+    'use strict';
+
+    function receiverOrigin(fragment) {
+      try {
+        const input = decodeURIComponent(fragment.slice(1));
+        const url = new URL(input);
+        if (url.protocol !== 'http:' || url.origin !== input) return null;
+        const host = url.hostname;
+        if (host === 'localhost' || /^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+local$/.test(host)) return input;
+        if (!/^\d+\.\d+\.\d+\.\d+$/.test(host)) return null;
+        const [first, second] = host.split('.').map(Number);
+        return (first === 10 || (first === 172 && second >= 16 && second <= 31) ||
+                (first === 192 && second === 168)) ? input : null;
+      } catch {
+        return null;
+      }
+    }
+
+    const target = receiverOrigin(location.hash);
+    const opener = window.opener;
+    const button = document.querySelector('#share');
+    const status = document.querySelector('#status');
+    let watch = null;
+    const stop = () => {
+      if (watch !== null) navigator.geolocation.clearWatch(watch);
+      watch = null;
+    };
+    const send = (data) => opener.postMessage({ type: 'cuf-phone-gps', ...data }, target);
+    if (!opener || opener.closed || window.top !== window) {
+      status.textContent = 'Open this page from Hunt or Map on your receiver.';
+    } else if (!target) {
+      status.textContent = 'Open Hunt or Map at the receiver’s private IP address or .local name.';
+    } else {
+      document.querySelector('#address').textContent = target;
+      document.querySelector('#recipient').hidden = false;
+      button.disabled = false;
+      button.onclick = () => {
+        if (watch !== null) {
+          stop();
+          send({ error: 'stopped' });
+          window.close();
+          return;
+        }
+        if (opener.closed) {
+          status.textContent = 'The receiver page was closed.';
+          return;
+        }
+        if (!navigator.geolocation) {
+          status.textContent = 'This browser could not get a position.';
+          send({ error: 'unsupported' });
+          return;
+        }
+        button.textContent = 'Stop sharing';
+        status.textContent = 'Waiting for the phone position.';
+        watch = navigator.geolocation.watchPosition(({ coords }) => {
+          if (opener.closed) { stop(); window.close(); return; }
+          const { latitude, longitude, accuracy, heading, speed, altitude } = coords;
+          send({ lat: latitude, lon: longitude, accuracy,
+                 heading: Number.isFinite(heading) ? heading : null,
+                 speed: Number.isFinite(speed) ? speed : null,
+                 alt: Number.isFinite(altitude) ? altitude : null });
+          status.textContent = 'Sharing your position with the receiver page.';
+        }, (error) => {
+          if (error.code !== 1) {  // a lost fix: the watch goes on
+            status.textContent = 'The phone gives no position now. Still trying.';
+            send({ error: 'unavailable' });
+            return;
+          }
+          stop();
+          button.textContent = 'Share position';
+          status.textContent = 'Location permission was denied.';
+          send({ error: 'denied' });
+        }, { enableHighAccuracy: true, maximumAge: 1000, timeout: 15000 });
+      };
+      window.addEventListener('pagehide', stop);
+    }
+  </script>
+</body>
+</html>

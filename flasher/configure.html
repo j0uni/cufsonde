@@ -1,0 +1,137 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="description" content="Read and change the settings of a CUFSonde radiosonde receiver over USB.">
+  <title>CUFSonde USB set-up</title>
+  <link rel="icon" href="data:,">
+  <meta name="theme-color" content="#fcfcf9" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#171b16" media="(prefers-color-scheme: dark)">
+  <link rel="stylesheet" href="cuf.css">
+  <link rel="stylesheet" href="flasher.css">
+</head>
+<body>
+  <nav class="site-nav" aria-label="Pages">
+    <span>CUFSonde</span>
+    <a href="index.html">Install</a>
+    <a href="configure.html" aria-current="page">USB set-up</a>
+  </nav>
+
+  <main class="page">
+    <header class="page-head">
+      <h1>Set up a receiver over USB</h1>
+      <p>Reads the settings of a receiver running CUFSonde through the USB cable and writes back what you change: networks, station, MQTT, frequencies and the rest. Passwords go only to the receiver. This page stores nothing and loads nothing from other servers.</p>
+    </header>
+
+    <noscript><p class="notice err">This page needs JavaScript to reach the USB port.</p></noscript>
+    <p class="notice warn" id="browser" role="alert" hidden></p>
+
+    <section class="block" aria-labelledby="h-connect">
+      <h2 id="h-connect">1. Connect</h2>
+      <p>Plug the receiver in with a USB data cable, press Connect and choose its serial port. Close other programs that use the port, such as a serial monitor.</p>
+      <div class="actions">
+        <button type="button" class="primary" id="connect">Connect</button>
+        <button type="button" id="disconnect" disabled>Disconnect</button>
+      </div>
+      <div class="notice" id="link" role="status">Not connected.</div>
+      <details id="heard" hidden>
+        <summary>What the device sent</summary>
+        <pre id="heard-text"></pre>
+      </details>
+    </section>
+
+    <section class="block" id="waiting" aria-labelledby="h-waiting">
+      <h2 id="h-waiting">2. Settings</h2>
+      <p>The receiver's settings are shown here once it is connected.</p>
+    </section>
+
+    <form id="config" novalidate autocomplete="off" aria-labelledby="h-config" hidden>
+      <div class="block">
+      <h2 id="h-config">2. Settings</h2>
+      <p class="note">Read from the receiver. It never sends its passwords or the write token: each of those shows only whether one is set, an empty field keeps it, and a tick box removes it.</p>
+      <div id="config-fields"></div>
+
+      </div><div class="block">
+      <h2>3. Write to the receiver</h2>
+      <p class="note">Only what you changed is sent. The receiver checks it, stores it and answers; nothing is stored when it refuses a value.</p>
+      <div class="actions">
+        <button type="submit" class="primary" id="write" disabled>Write to receiver</button>
+        <button type="button" id="reread" disabled>Read again</button>
+        <button type="button" id="restart" disabled>Restart receiver</button>
+      </div>
+      <div class="notice" id="outcome" role="status"></div>
+      </div>
+    </form>
+
+    <form id="settings" novalidate autocomplete="off" aria-labelledby="h-settings" hidden>
+      <div class="block">
+      <h2 id="h-settings">2. Settings</h2>
+      <p class="notice warn" id="older">This receiver has an older firmware that takes only the settings below over USB and cannot show its current ones. Install the current CUFSonde firmware to read and change all settings here.</p>
+      <p class="note">The receiver cannot send its current settings over USB, so this form always starts empty. Sending it replaces the station name, the position and all MQTT settings. The networks below go first in the receiver's list; networks it already knows stay after them, nine in all.</p>
+
+      <fieldset>
+        <legend>Wi-Fi network</legend>
+        <div class="fields">
+          <div class="field"><label for="ssid">Network name (SSID)</label><input type="text" id="ssid" name="ssid" autocapitalize="off" spellcheck="false" autocomplete="off" aria-describedby="ssid-problem"><p class="problem" id="ssid-problem"></p></div>
+          <div class="field"><label for="wifiPassword">Password</label><input type="password" id="wifiPassword" name="wifiPassword" autocomplete="new-password" aria-describedby="wifiPassword-hint wifiPassword-problem"><p class="hint" id="wifiPassword-hint">Empty for an open network.</p><p class="problem" id="wifiPassword-problem"></p></div>
+        </div>
+        <div id="backups"></div>
+        <div class="actions"><button type="button" id="add-wifi">Add another network</button></div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Station</legend>
+        <div class="fields">
+          <div class="field"><label for="name">Station name</label><input type="text" id="name" name="name" autocapitalize="off" spellcheck="false" aria-describedby="name-hint name-problem"><p class="hint" id="name-hint">Up to 14 letters, digits or hyphens. Used as the network host name and in MQTT.</p><p class="problem" id="name-problem"></p></div>
+        </div>
+        <div class="fields">
+          <div class="field"><label for="lat">Latitude, degrees</label><input type="text" inputmode="decimal" id="lat" name="lat" placeholder="60.1699" aria-describedby="lat-problem"><p class="problem" id="lat-problem"></p></div>
+          <div class="field"><label for="lon">Longitude, degrees</label><input type="text" inputmode="decimal" id="lon" name="lon" placeholder="24.9384" aria-describedby="lon-problem"><p class="problem" id="lon-problem"></p></div>
+          <div class="field"><label for="alt">Altitude, metres</label><input type="text" inputmode="decimal" id="alt" name="alt" value="0" aria-describedby="alt-problem"><p class="problem" id="alt-problem"></p></div>
+        </div>
+        <p class="note">The position of the receiver's antenna, south and west as negative numbers. USB set-up needs one; it can be changed or removed later in the web pages.</p>
+      </fieldset>
+
+      <fieldset>
+        <legend>MQTT</legend>
+        <label class="check"><input type="checkbox" id="enabled" name="enabled"> <span>Send received data to an MQTT broker</span></label>
+        <div class="fields">
+          <div class="field"><label for="host">Broker address</label><input type="text" id="host" name="host" autocapitalize="off" spellcheck="false" placeholder="mqtt.example.org" aria-describedby="host-problem"><p class="problem" id="host-problem"></p></div>
+          <div class="field"><label for="port">Port</label><input type="text" inputmode="numeric" id="port" name="port" value="1883" aria-describedby="port-problem"><p class="problem" id="port-problem"></p></div>
+          <div class="field"><label for="user">User name</label><input type="text" id="user" name="user" autocapitalize="off" spellcheck="false" autocomplete="off" aria-describedby="user-problem"><p class="problem" id="user-problem"></p></div>
+          <div class="field"><label for="mqttPassword">Password</label><input type="password" id="mqttPassword" name="mqttPassword" autocomplete="new-password" aria-describedby="mqttPassword-problem"><p class="problem" id="mqttPassword-problem"></p></div>
+          <div class="field"><label for="prefix">Topic prefix</label><input type="text" id="prefix" name="prefix" value="cufsonde/{station}/" autocapitalize="off" spellcheck="false" aria-describedby="prefix-hint prefix-problem"><p class="hint" id="prefix-hint">Ends with a slash. <code>{station}</code> stands for the station name. Topics are the prefix plus <code>packet</code>, <code>uptime</code> and <code>status</code>.</p><p class="problem" id="prefix-problem"></p></div>
+        </div>
+        <p class="note">The connection to the broker is not encrypted. Use a broker on your own network or one you trust.</p>
+      </fieldset>
+
+      </div><div class="block">
+      <h2>3. Send and restart</h2>
+      <p class="note">The receiver first stores the settings, then takes them into use when it restarts.</p>
+      <div class="actions">
+        <button type="submit" class="primary" id="save" disabled>Send to receiver</button>
+        <button type="button" id="reboot" disabled>Restart receiver</button>
+      </div>
+      <div class="notice" id="result" role="status"></div>
+
+      <details>
+        <summary>What USB set-up does not change</summary>
+        <ul>
+          <li>The receiver's own access point (<code>CUFSonde</code>) and its password stay as they are.</li>
+          <li>Frequencies and sonde types, scan settings, radio and display settings are set in the receiver's web pages, under Setup.</li>
+          <li>The write token of the web pages is removed. This is the way back in if the token is lost; set a new one under Setup, Settings, Write token.</li>
+        </ul>
+      </details>
+      </div>
+    </form>
+
+    <footer>
+      <p>No receiver firmware yet? <a href="index.html">Install CUFSonde</a> first.</p>
+    </footer>
+  </main>
+  <script type="module" src="configure.js"></script>
+</body>
+</html>

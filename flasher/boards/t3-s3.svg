@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="43.1 42.2 72.7 138.6" role="img">
+  <title>LilyGO T3-S3</title>
+  <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+  <defs>
+    <g id="t3-s3-pin" stroke="#161616" stroke-width=".75">
+      <circle r="1.6" fill="#e3c27a"/>
+      <circle r=".8" fill="#c9ccc6" stroke="none"/>
+    </g>
+    <g id="t3-s3-row">
+      <use href="#t3-s3-pin"/>
+      <use href="#t3-s3-pin" y="5.1"/>
+      <use href="#t3-s3-pin" y="10.2"/>
+      <use href="#t3-s3-pin" y="15.3"/>
+      <use href="#t3-s3-pin" y="20.4"/>
+      <use href="#t3-s3-pin" y="25.5"/>
+      <use href="#t3-s3-pin" y="30.6"/>
+      <use href="#t3-s3-pin" y="35.7"/>
+      <use href="#t3-s3-pin" y="40.8"/>
+      <use href="#t3-s3-pin" y="45.9"/>
+      <use href="#t3-s3-pin" y="51"/>
+      <use href="#t3-s3-pin" y="56.1"/>
+      <use href="#t3-s3-pin" y="61.2"/>
+      <use href="#t3-s3-pin" y="66.3"/>
+    </g>
+    <g id="t3-s3-button" stroke="#161616" stroke-width=".75">
+      <rect x="-3.9" y="-2.8" width="7.8" height="5.6" rx=".5" fill="#c9ccc6"/>
+      <circle r="2" fill="#161616"/>
+    </g>
+    <circle id="t3-s3-joint" r="1.4" fill="#c9ccc6" stroke="#161616" stroke-width=".75"/>
+  </defs>
+
+  <!-- PCB with two holes at the upper corners -->
+  <g stroke="#161616" stroke-width="1.5">
+    <path d="M51 44H99Q102 44 102 47V173Q102 176 99 176H51Q48 176 48 173V47Q48 44 51 44Z
+             M52.6 46.6a2 2 0 1 0 0 4a2 2 0 1 0 0-4Z
+             M97.4 46.6a2 2 0 1 0 0 4a2 2 0 1 0 0-4Z"
+          fill="#23262b" fill-rule="evenodd"/>
+  </g>
+
+  <!-- Solder pads, partly covered by the OLED and ribbon -->
+  <g>
+    <use href="#t3-s3-row" x="52" y="56"/>
+    <use href="#t3-s3-row" x="97.5" y="56"/>
+  </g>
+
+  <!-- OLED with its ribbon wrapped around the right edge -->
+  <g stroke="#161616" stroke-width="1.5">
+    <rect x="51" y="65" width="40" height="56.5" rx=".8" fill="#161616" stroke="#c9ccc6" stroke-width=".75"/>
+    <rect x="52.5" y="68" width="34" height="50.5" rx=".8" fill="#0f1418" stroke="#4a4a44" stroke-width=".75"/>
+    <path d="M89.5 77.5h6v7h2v18h-2v6.5h-6Z" fill="#e3c27a" stroke-width=".75"/>
+    <path d="M85.5 85h10.5v17H85.5Z" fill="#d8a63c" stroke-width=".75"/>
+    <path d="M91.5 85.5v16" fill="none" stroke-width=".75"/>
+    <path d="M60 99h6l3-12 3 12h7m-17 6h13" fill="none" stroke="#8fd3ff" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+
+  <!-- Two push buttons below the OLED and the side slider -->
+  <g stroke="#161616" stroke-width=".75">
+    <use href="#t3-s3-button" x="58.5" y="124.5"/>
+    <use href="#t3-s3-button" x="87.5" y="124.5"/>
+    <path d="M44.5 148.5h4v4.3h-4Z" fill="#161616"/>
+  </g>
+
+  <!-- SMA barrel and its through-board solder joints -->
+  <g stroke="#161616" stroke-linejoin="round">
+    <path d="M102 143h3v-1h8l1 1v9l-1 1h-8v-1h-3Z" fill="#d8a63c" stroke-width="1.5"/>
+    <path d="M106 142.5v10M108 142.5v10M110 142.5v10M112 142.5v10" fill="none" stroke-width=".75"/>
+    <use href="#t3-s3-joint" x="86.5" y="142.5"/>
+    <use href="#t3-s3-joint" x="96" y="142.5"/>
+    <use href="#t3-s3-joint" x="91.3" y="147.8"/>
+    <use href="#t3-s3-joint" x="86.5" y="153"/>
+    <use href="#t3-s3-joint" x="96" y="153"/>
+  </g>
+
+  <!-- Small components and connector contacts -->
+  <g fill="#c9ccc6" stroke="#161616" stroke-width=".75">
+    <path d="M94 129h6v2h-6zm-38 12h2.5v7H56zm15 17h3v2.5h-3zm29 3h2v8h-2z"/>
+    <rect x="65.5" y="145" width="6" height="9" rx=".4"/>
+    <path d="M71.5 146h3v1.8h-3zm-9 5h3v1.8h-3z"/>
+    <path d="M55 158h12m8 4h23" stroke="#c9ccc6" stroke-width="2.8" stroke-dasharray=".8 1.2"/>
+  </g>
+
+  <!-- USB-C and microSD at the bottom edge -->
+  <g stroke="#161616" stroke-linejoin="round">
+    <rect x="50.5" y="165" width="17.5" height="14" rx="2.5" fill="#c9ccc6" stroke-width="1.5"/>
+    <rect x="52" y="172.5" width="14.5" height="4.7" rx="2.3" fill="#161616" stroke-width=".75"/>
+    <path d="M54 174.8h10.5" stroke="#fdfdf8" stroke-width=".75" stroke-linecap="round"/>
+    <path d="M74 165h23v10.5H74Z" fill="#c9ccc6" stroke-width="1.5"/>
+    <path d="M75.5 172.5h20v2h-20Z" fill="#161616" stroke-width=".75"/>
+    <path d="M79 175.5h15v1H79Z" fill="#c9ccc6" stroke-width=".75"/>
+  </g>
+</svg>

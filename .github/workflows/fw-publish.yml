@@ -1,0 +1,132 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+name: Build and publish signed firmware
+on:
+  workflow_call:
+    inputs:
+      channel:
+        required: true
+        type: string
+      version:
+        default: ''
+        type: string
+    secrets:
+      CUF_RELEASE_KEY:
+        required: false
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    if: >-
+      github.repository == 'j0uni/cufsonde' && github.ref == 'refs/heads/main' &&
+      (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
+    uses: ./.github/workflows/cuf-tests.yml
+
+  web:
+    needs: tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '22'
+      - run: npm --prefix web ci && npm --prefix web run build
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: release-web
+          path: firmware/www/
+          if-no-files-found: error
+          retention-days: 1
+
+  build:
+    needs: web
+    runs-on: ubuntu-latest
+    container: espressif/idf:v5.5.6
+    outputs:
+      version: ${{ steps.build.outputs.version }}
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: release-web
+          path: firmware/www
+      - id: build
+        shell: bash
+        env:
+          CUF_CHANNEL: ${{ inputs.channel }}
+          CUF_VERSION: ${{ inputs.version }}
+        run: |
+          set -eo pipefail
+          . "$IDF_PATH/export.sh"
+          test -f firmware/release-key.pub.pem
+          sequence=$(( $(date -u +%s) / 60 ))
+          printf 'CONFIG_CUF_OTA_SEQUENCE=%s\n' "$sequence" >"$RUNNER_TEMP/release.defaults"
+          case "$CUF_CHANNEL" in
+            dev)
+              printf 'CONFIG_CUF_OTA_NIGHTLY=y\n' >>"$RUNNER_TEMP/release.defaults"
+              CUF_VERSION="nightly.$sequence" ;;
+            prod)
+              [[ "$CUF_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ && "${#CUF_VERSION}" -le 31 ]] ;;
+            *) exit 2 ;;
+          esac
+          export CUF_RELEASE_VERSION="$CUF_VERSION" CUF_BUILD_ROOT=firmware/build-release
+          export CUF_EXTRA_DEFAULTS="$RUNNER_TEMP/release.defaults"
+          python -m pip install littlefs-python==0.19.2
+          scripts/fw-build.sh all
+          python scripts/fw-package.py all --build-root "$CUF_BUILD_ROOT" --fs-dir firmware/www --out release-packages
+          printf 'version=%s\n' "$CUF_VERSION" >>"$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: release-packages
+          path: release-packages/
+          if-no-files-found: error
+          retention-days: 1
+
+  sign:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: release-packages
+          path: release-packages
+      - name: Sign release files and verify against the tracked public key
+        shell: bash
+        env:
+          CUF_RELEASE_KEY: ${{ secrets.CUF_RELEASE_KEY }}
+          CUF_CHANNEL: ${{ inputs.channel }}
+          CUF_VERSION: ${{ needs.build.outputs.version }}
+        run: scripts/fw-sign-release.sh
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: signed-release
+          path: signed-release/
+          if-no-files-found: error
+          retention-days: 1
+
+  publish:
+    needs: [build, sign]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: signed-release
+          path: signed-release
+      - name: Publish files to GitHub Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CUF_CHANNEL: ${{ inputs.channel }}
+          CUF_VERSION: ${{ needs.build.outputs.version }}
+        run: scripts/fw-publish.sh

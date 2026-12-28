@@ -1,0 +1,49 @@
+menu "CUFSonde display and buttons"
+
+    choice CUF_UI_BOARD
+        prompt "Display and button wiring"
+        default CUF_UI_BOARD_NONE if !IDF_TARGET_ESP32
+        default CUF_UI_BOARD_TTGO_V1_HELTEC if XTAL_FREQ_26
+        default CUF_UI_BOARD_TTGO_LORA32_V21
+        help
+            Default display and buttons for this build (cuf::ui::default_board_ui()).
+            Pins are in components/board/include/cuf/board_ui.hpp. A T-Beam with OLED has
+            its display on the same pins as the TTGO LoRa32 v2.1, only the button differs.
+
+        config CUF_UI_BOARD_NONE
+            bool "No display, no buttons"
+
+        config CUF_UI_BOARD_TTGO_LORA32_V21
+            bool "TTGO LoRa32 v2.1_1.6 (OLED, no buttons)"
+            depends on IDF_TARGET_ESP32
+
+        config CUF_UI_BOARD_TTGO_V1_HELTEC
+            bool "TTGO v1 / Heltec v1/v2 (OLED, button GPIO0)"
+            depends on IDF_TARGET_ESP32
+
+        config CUF_UI_BOARD_TBEAM_07
+            bool "T-Beam 0.7 (OLED, button GPIO39)"
+            depends on IDF_TARGET_ESP32
+
+        config CUF_UI_BOARD_TBEAM_1X
+            bool "T-Beam 1.0/1.1/1.2 (OLED, button GPIO38)"
+            depends on IDF_TARGET_ESP32
+
+        config CUF_UI_BOARD_M5_CORE_GRAY
+            bool "M5Stack Core Gray (ILI9342 TFT, buttons GPIO39/38)"
+            depends on IDF_TARGET_ESP32
+
+        config CUF_UI_BOARD_M5_CORE2
+            bool "M5Stack Core2 (ILI9342 TFT, PMU backlight)"
+            depends on IDF_TARGET_ESP32
+
+        config CUF_UI_BOARD_CYD_ILI9341
+            bool "CYD E32R28T with ILI9341 TFT (button GPIO0)"
+            depends on IDF_TARGET_ESP32
+
+        config CUF_UI_BOARD_CYD_ST7789
+            bool "CYD E32R28T with ST7789 TFT (button GPIO0)"
+            depends on IDF_TARGET_ESP32
+    endchoice
+
+endmenu

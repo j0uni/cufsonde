@@ -1,0 +1,14 @@
+menu "CUFSonde release identity"
+
+    config CUF_OTA_SEQUENCE
+        int "UTC minutes of this build"
+        range 0 2147483647
+        default 0
+        help
+            Set by the release build. Zero identifies an ordinary local build.
+
+    config CUF_OTA_NIGHTLY
+        bool "Nightly release build"
+        default n
+
+endmenu

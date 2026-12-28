@@ -1,0 +1,62 @@
+menu "CUFSonde board"
+
+    choice CUF_RADIO
+        prompt "Radio chip"
+        default CUF_RADIO_SX127X
+        help
+            Set by the target profile in firmware/targets. Do not flash a build to a board
+            with the other radio chip.
+
+        config CUF_RADIO_SX127X
+            bool "SX1276/78 (SX127x)"
+            depends on IDF_TARGET_ESP32
+
+        config CUF_RADIO_SX126X
+            bool "SX1262 (SX126x)"
+            depends on IDF_TARGET_ESP32S3
+    endchoice
+
+    config CUF_TARGET_NAME
+        string "Target profile name"
+        default "unnamed"
+        help
+            Filled in by scripts/fw-build.sh; reported at boot and in release metadata.
+
+endmenu
+
+# --- SX127x radio wiring (radio driver; table in include/cuf/board_radio.hpp) ---------------
+menu "CUFSonde radio wiring"
+    depends on CUF_RADIO_SX127X
+
+    choice CUF_RADIO_PINS
+        prompt "SX127x SPI pins"
+        default CUF_RADIO_PINS_TTGO
+        help
+            The default entry of the pin table in board_radio.hpp. All entries are
+            the pins the rdz_ttgo_sonde based firmware used for that board.
+
+        config CUF_RADIO_PINS_TTGO
+            bool "TTGO LoRa32 v2.1 / T-Beam / TTGO v1 / Heltec (SCK 5, MISO 19, MOSI 27, CS 18)"
+
+        config CUF_RADIO_PINS_M5_CORE2
+            bool "M5Stack Core2 + SX127x module (SCK 18, MISO 38, MOSI 23, CS 33)"
+
+        config CUF_RADIO_PINS_M5_CORE_GRAY
+            bool "M5Stack Core Gray + SX127x module (SCK 18, MISO 19, MOSI 23, CS 5)"
+
+        config CUF_RADIO_PINS_CYD_TFT_BUS
+            bool "CYD E32R28T, radio on the TFT pins (SCK 14, MISO 12, MOSI 13, CS 27)"
+
+        config CUF_RADIO_PINS_CYD_EXTERNAL
+            bool "CYD E32R28T, radio on the external SPI connector (SCK 18, MISO 19, MOSI 23, CS 27)"
+    endchoice
+
+    config CUF_RADIO_FREQ_CORRECTION_HZ
+        int "Radio crystal correction (Hz)"
+        default 0
+        range -100000 100000
+        help
+            Added to every frequency the radio is tuned to (rdz "freqofs"). Build-time default;
+            the driver also takes the value at run time.
+
+endmenu

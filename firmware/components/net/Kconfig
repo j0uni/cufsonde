@@ -1,0 +1,12 @@
+menu "CUFSonde network"
+
+    config CUF_MQTT_KEY
+        string "MQTT control key"
+        default ""
+        help
+            Per-station secret for the authenticated MQTT control channel (HMAC-SHA256).
+            Control stays disabled when this is empty or shorter than 32 characters.
+            The key ends up in the firmware image: set it only in a private build, never
+            in a published factory binary, and never commit it.
+
+endmenu

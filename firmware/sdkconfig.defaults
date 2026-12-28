@@ -1,0 +1,39 @@
+# Common to every CUFSonde target. Target profiles are in targets/.
+CONFIG_PARTITION_TABLE_CUSTOM=y
+CONFIG_PARTITION_TABLE_CUSTOM_FILENAME="partitions.csv"
+CONFIG_ESPTOOLPY_FLASHSIZE_4MB=y
+CONFIG_COMPILER_OPTIMIZATION_SIZE=y
+
+# --- Application (firmware/main) ---------------------------------------------------------
+# 1 ms tick: the receive loop polls the radio FIFO every 2 ms (cuf::RxSession), as the old
+# Arduino-based firmware did; with the 10 ms default every poll would round up to 10 ms.
+CONFIG_FREERTOS_HZ=1000
+# app_main runs the whole boot sequence (settings JSON, Wi-Fi, HTTP, display) and then ends.
+CONFIG_ESP_MAIN_TASK_STACK_SIZE=8192
+# HTTP server: 7 connections (4 of them event streams) + its 3 internal sockets, MQTT, DNS,
+# SNTP and one spare. The lwIP default of 10 is too few once a browser holds its streams.
+CONFIG_LWIP_MAX_SOCKETS=20
+# Browsers send long request headers; the 1024-byte default is stated so it is not lowered.
+CONFIG_HTTPD_MAX_REQ_HDR_LEN=1024
+CONFIG_HTTPD_MAX_URI_LEN=512
+# No C++ exceptions or RTTI: no component uses them, and they cost about 60 kB of flash.
+CONFIG_COMPILER_CXX_EXCEPTIONS=n
+CONFIG_COMPILER_CXX_RTTI=n
+# A new image that restarts before the application confirms it is replaced by the previous one
+# at the next start (local update, components/ota). Bootloader feature: it reaches a receiver
+# only with a complete USB installation.
+CONFIG_BOOTLOADER_APP_ROLLBACK_ENABLE=y
+# TLS buffers as large as what arrives and only while it is used, instead of 20 kB for the whole
+# connection, and no copy of the server's certificate. Without this the RS92 orbits do not load.
+CONFIG_MBEDTLS_DYNAMIC_BUFFER=y
+CONFIG_MBEDTLS_SSL_KEEP_PEER_CERTIFICATE=n
+# Bluetooth is not used.
+CONFIG_BT_ENABLED=n
+
+# SD card log: names longer than 8.3 (a DFM serial has nine characters), 512-byte sectors.
+CONFIG_FATFS_LFN_HEAP=y
+CONFIG_FATFS_API_ENCODING_UTF_8=y
+CONFIG_FATFS_SECTOR_512=y
+
+# Percent-encoded SD card paths can take up to three bytes per path byte.
+CONFIG_HTTPD_MAX_URI_LEN=1568

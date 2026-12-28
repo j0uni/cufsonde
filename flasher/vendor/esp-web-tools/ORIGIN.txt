@@ -1,0 +1,5 @@
+ESP Web Tools 10.5.2, Apache-2.0. Copyright original authors.
+Official package: https://registry.npmjs.org/esp-web-tools/-/esp-web-tools-10.5.2.tgz
+Package SHA256: 35681b4f1910a95f51a592ad9701f059ff60d2902ad94df9e1ad7ee59ab6b7ca
+Source: https://github.com/esphome/esp-web-tools
+Published dist modules retained byte-for-byte; see package license and source notices.

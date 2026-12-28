@@ -1,0 +1,162 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="23.2 8.2 121.6 203.6" role="img">
+  <title>LilyGO T-Beam 1.x</title>
+  <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+  <defs>
+    <g id="tbeam-pin" stroke="#161616" stroke-width=".75">
+      <circle r="1.7" fill="#e3c27a"/>
+      <circle r=".9" fill="#fdfdf8" stroke="none"/>
+    </g>
+    <g id="tbeam-row">
+      <use href="#tbeam-pin"/>
+      <use href="#tbeam-pin" y="5.1"/>
+      <use href="#tbeam-pin" y="10.2"/>
+      <use href="#tbeam-pin" y="15.3"/>
+      <use href="#tbeam-pin" y="20.4"/>
+      <use href="#tbeam-pin" y="25.5"/>
+      <use href="#tbeam-pin" y="30.6"/>
+      <use href="#tbeam-pin" y="35.7"/>
+      <use href="#tbeam-pin" y="40.8"/>
+      <use href="#tbeam-pin" y="45.9"/>
+      <use href="#tbeam-pin" y="51"/>
+      <use href="#tbeam-pin" y="56.1"/>
+      <use href="#tbeam-pin" y="61.2"/>
+    </g>
+    <g id="tbeam-button" stroke="#161616" stroke-width=".75">
+      <rect x="0" y="-4.5" width="5.4" height="9" rx=".8" fill="#c9ccc6"/>
+      <rect x="0" y="-3.3" width="3.5" height="6.6" rx=".6" fill="#fdfdf8"/>
+      <path d="M-1.6-2h1.6v4h-1.6Z" fill="#161616"/>
+    </g>
+    <rect id="tbeam-module-pad" width="2.2" height="2.2" rx=".3" fill="#e3c27a" stroke="#161616" stroke-width=".75"/>
+    <g id="tbeam-radio-pads">
+      <use href="#tbeam-module-pad"/>
+      <use href="#tbeam-module-pad" x="4"/>
+      <use href="#tbeam-module-pad" x="8"/>
+      <use href="#tbeam-module-pad" x="12"/>
+      <use href="#tbeam-module-pad" x="16"/>
+      <use href="#tbeam-module-pad" x="20"/>
+      <use href="#tbeam-module-pad" x="24"/>
+      <use href="#tbeam-module-pad" x="28"/>
+    </g>
+    <g id="tbeam-gps-pads">
+      <use href="#tbeam-module-pad"/>
+      <use href="#tbeam-module-pad" y="3.8"/>
+      <use href="#tbeam-module-pad" y="7.6"/>
+      <use href="#tbeam-module-pad" y="11.4"/>
+      <use href="#tbeam-module-pad" y="15.2"/>
+      <use href="#tbeam-module-pad" y="19"/>
+      <use href="#tbeam-module-pad" y="22.8"/>
+      <use href="#tbeam-module-pad" y="26.6"/>
+    </g>
+    <g id="tbeam-passive" stroke="#161616" stroke-width=".75">
+      <rect width="3.6" height="2.2" rx=".4" fill="#c9ccc6"/>
+      <path d="M1.1.4h1.4v1.4H1.1Z" fill="#e3c27a" stroke="none"/>
+    </g>
+  </defs>
+
+  <!-- PCB, corner mounting holes and the lower cutout -->
+  <g stroke="#161616" stroke-width="1.5" fill="#23262b">
+    <path d="M32 10h58q4 0 4 4v192q0 4-4 4H32q-4 0-4-4V14q0-4 4-4Z
+             M33.2 12.5a2.6 2.6 0 1 0 0 5.2a2.6 2.6 0 1 0 0-5.2Z
+             M88.7 12.5a2.6 2.6 0 1 0 0 5.2a2.6 2.6 0 1 0 0-5.2Z
+             M33.2 202.3a2.6 2.6 0 1 0 0 5.2a2.6 2.6 0 1 0 0-5.2Z
+             M88.7 203.3a2.6 2.6 0 1 0 0 5.2a2.6 2.6 0 1 0 0-5.2Z
+             M43.2 193a5.3 5.3 0 1 0 0 10.6a5.3 5.3 0 1 0 0-10.6Z"
+          fill-rule="evenodd"/>
+  </g>
+
+  <!-- Pin rows and the surface-mount antenna at the top -->
+  <g>
+    <use href="#tbeam-row" x="36" y="24"/>
+    <use href="#tbeam-row" x="86" y="24"/>
+    <path d="M46 10h29v11H46Z" fill="#c9ccc6" stroke="#161616" stroke-width="1.5"/>
+    <path d="M57 10v6h12v-4" fill="none" stroke="#161616" stroke-width="1.5"/>
+    <rect x="76" y="23" width="5.2" height="5.4" fill="#c9ccc6" stroke="#161616" stroke-width=".75"/>
+    <circle cx="78.6" cy="25.7" r="1.7" fill="#d8a63c" stroke="#161616" stroke-width=".75"/>
+  </g>
+
+  <!-- Upper ICs, clock and bypass components -->
+  <g stroke="#161616" stroke-width=".75">
+    <rect x="51" y="36" width="13.5" height="13" rx=".5" fill="#161616" stroke="#4a4a44"/>
+    <path d="M52 35.5h11.5M52 49.5h11.5" stroke="#c9ccc6" stroke-dasharray=".7 1"/>
+    <circle cx="53.5" cy="38.5" r=".8" fill="#c9ccc6"/>
+    <path d="M46 62h11v9H46Zm12-2h10v12H58Zm13 8h7v7h-7Z" fill="#161616" stroke="#4a4a44"/>
+    <path d="M47 61h9m-9 11h9m3-13h8m-8 14h8m4-6h7m-7 9h7" stroke="#c9ccc6" stroke-width="1.5" stroke-dasharray=".8 1.4"/>
+    <rect x="70.5" y="39" width="5" height="6" rx="1" fill="#c9ccc6"/>
+    <use href="#tbeam-passive" x="43" y="25"/>
+    <use href="#tbeam-passive" x="47.5" y="25"/>
+    <use href="#tbeam-passive" x="44" y="54"/>
+    <use href="#tbeam-passive" x="49" y="54"/>
+    <use href="#tbeam-passive" x="68" y="34"/>
+    <use href="#tbeam-passive" x="77" y="55"/>
+    <use href="#tbeam-passive" x="77" y="59"/>
+    <use href="#tbeam-passive" x="59" y="29"/>
+  </g>
+
+  <!-- Micro USB and three side buttons -->
+  <g stroke="#161616" stroke-linejoin="round">
+    <path d="M26.5 98H38v14H26.5l-1.5-2v-10Z" fill="#c9ccc6" stroke-width="1.5"/>
+    <path d="M27 99.5h9v11h-9Z" fill="#fdfdf8" stroke-width=".75"/>
+    <path d="M29 101h2m-2 8h2m4-7v6" stroke-width=".75"/>
+    <use href="#tbeam-button" x="28" y="126"/>
+    <use href="#tbeam-button" x="28" y="144"/>
+    <use href="#tbeam-button" x="28" y="163"/>
+  </g>
+
+  <!-- Power controller and inductors -->
+  <g stroke="#161616" stroke-width=".75">
+    <rect x="60" y="97" width="14" height="14" rx="1" fill="#161616" stroke="#4a4a44"/>
+    <path d="M61 96.5h12m-12 15h12" stroke="#c9ccc6" stroke-dasharray=".7 1"/>
+    <path d="M64 88h7v6h-7zm4 25h7v5h-7z" fill="#161616" stroke="#4a4a44"/>
+    <use href="#tbeam-passive" x="51" y="85"/>
+    <use href="#tbeam-passive" x="56" y="85"/>
+    <use href="#tbeam-passive" x="59" y="89"/>
+    <use href="#tbeam-passive" x="72" y="89"/>
+    <use href="#tbeam-passive" x="77" y="89"/>
+    <use href="#tbeam-passive" transform="translate(57 102) rotate(90)"/>
+    <use href="#tbeam-passive" transform="translate(80 100) rotate(90)"/>
+    <use href="#tbeam-passive" transform="translate(82.5 104) rotate(90)"/>
+    <use href="#tbeam-passive" x="82" y="109"/>
+    <use href="#tbeam-passive" x="62" y="114"/>
+    <use href="#tbeam-passive" x="76" y="114"/>
+    <use href="#tbeam-passive" x="41" y="100"/>
+    <use href="#tbeam-passive" x="41" y="105"/>
+    <use href="#tbeam-passive" x="41" y="110"/>
+    <path d="M89 96v7m-2 11v5" stroke="#d8a63c" stroke-width="2" stroke-linecap="round" stroke-dasharray=".1 3.2"/>
+  </g>
+
+  <!-- Shielded LoRa radio -->
+  <g stroke="#161616">
+    <rect x="35.5" y="124" width="34.5" height="34.5" rx="1.2" fill="#798d7a" stroke-width="1.5"/>
+    <use href="#tbeam-radio-pads" x="37.5" y="123.4"/>
+    <use href="#tbeam-radio-pads" x="37.5" y="156.5"/>
+    <path d="M39 128h27l1 1v25l-1 1H39l-1-1v-25Z" fill="#c9ccc6" stroke-width="1.5"/>
+    <text x="52.5" y="143.5" text-anchor="middle" fill="#161616" stroke="none"
+          font-family="Helvetica, Arial, sans-serif" font-size="5.4" font-weight="700">433 MHz</text>
+  </g>
+
+  <!-- Right-angle SMA fitting and rubber antenna -->
+  <g stroke="#161616" stroke-width="1.5" stroke-linejoin="round">
+    <path d="M77 124h13v13H77Z" fill="#d8a63c"/>
+    <rect x="79" y="125.3" width="12" height="10.4" rx="4" fill="#e3c27a" stroke-width=".75"/>
+    <path d="M91 126h5l2-2h7l3 2v10l-3 2h-7l-2-2h-5Z" fill="#d8a63c"/>
+    <path d="M96 126v10m3-10h6" fill="none" stroke-width=".75"/>
+    <path d="M107 124.5h29.5a6.5 6.5 0 0 1 0 13H107Z" fill="#23262b"/>
+    <path d="M109 125v12m26-12v12m2-11.5v11" fill="none" stroke-width=".75"/>
+  </g>
+
+  <!-- Shielded GPS receiver, backup cell and coax lead -->
+  <g stroke="#161616">
+    <rect x="45" y="161" width="30.5" height="33" rx="1" fill="#798d7a" stroke-width="1.5"/>
+    <use href="#tbeam-gps-pads" x="43.5" y="163"/>
+    <use href="#tbeam-gps-pads" x="74.5" y="163"/>
+    <rect x="48" y="163.5" width="25.5" height="28" rx="1" fill="#f4f3ec" stroke-width="1.5"/>
+    <circle cx="51.5" cy="167.5" r="1.2" fill="#161616" stroke="none"/>
+    <path d="M78 177a7.5 7.5 0 1 0 15 0a7.5 7.5 0 1 0-15 0Z" fill="#161616" stroke="#c9ccc6" stroke-width=".75"/>
+    <path d="M84 169v-4h3.5v4a5 5 0 1 1-3.5 0Z" fill="#c9ccc6" stroke-width=".75"/>
+    <rect x="79.5" y="187.5" width="10.5" height="6" fill="#161616" stroke="#4a4a44" stroke-width=".75"/>
+    <path d="M79.5 188.5h-2m2 2h-2m2 2h-2m12.5-4h2m-2 2h2m-2 2h2" stroke="#c9ccc6" stroke-width=".75"/>
+    <path d="M33 189c2 9 6 13 14 12" fill="none" stroke-width="1.5" stroke-linecap="round"/>
+    <path d="m31 187 4-1.5 3.5 9-3.4 1.4Z" fill="#d8a63c" stroke-width=".75"/>
+    <circle cx="33.1" cy="189.5" r="1.8" fill="#e3c27a" stroke-width=".75"/>
+  </g>
+</svg>

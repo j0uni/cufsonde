@@ -1,0 +1,89 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+/* The install and USB set-up pages: only what cuf.css, shared with the receiver's own pages, lacks. */
+
+.site-nav { display: flex; align-items: stretch; gap: 4px; padding: 0 var(--edge); border-bottom: 1.5px solid var(--frame); }
+.site-nav span { display: flex; align-items: center; margin-right: auto; font-size: 1.1875rem; font-weight: 750; letter-spacing: -0.02em; }
+.site-nav a { display: flex; align-items: center; min-height: 56px; padding: 3px 10px 0; color: var(--ink-3); font-weight: 600; text-decoration: none; border-bottom: 3px solid transparent; }
+.site-nav a:hover { color: var(--ink); background: var(--paper-2); }
+.site-nav a[aria-current] { color: var(--ink); font-weight: 750; border-bottom-color: var(--overprint); }
+.site-nav a:focus-visible { outline-offset: -4px; }
+
+.page { max-width: 50rem; margin: 0 auto; padding: 24px var(--edge) 40px; }
+.block > p, .block li { color: var(--ink); }
+.block > p.note, .block .note { color: var(--ink-3); }
+.block p + p, .block p + ul, .block ul + p, .block ol + p { margin-top: 12px; }
+.page ol, .page ul { padding-left: 1.4rem; list-style: decimal; }
+.page ul { list-style: square; }
+.page li { max-width: 68ch; }
+.page li + li { margin-top: 6px; }
+.page li::marker { color: var(--ink-3); }
+code { font-family: var(--mono); font-size: 0.94em; overflow-wrap: anywhere; }
+pre { margin: 0 0 12px; max-height: 12rem; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; font: 0.875rem/1.45 var(--mono); }
+#install .primary { margin: 12px 0; }
+fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
+legend { padding: 0; }
+footer { margin-top: 40px; padding-top: 12px; border-top: 1px solid var(--rule); font-size: 0.875rem; color: var(--ink-3); }
+.actions { margin: 16px 0; }
+
+/* Messages: what happened, in words; colour only supports the text. */
+.notice { margin: 14px 0; padding: 10px 12px; border: 1.5px solid var(--frame); border-radius: var(--radius); overflow-wrap: anywhere; }
+.notice:empty { display: none; }
+.notice.ok { color: var(--good); border-color: currentColor; }
+.notice.warn { color: var(--ink); background: var(--band-scan); }
+@media (prefers-color-scheme: dark) { .notice.warn { color: var(--band-scan-ink); } }
+.notice.err { color: var(--danger); border-color: currentColor; }
+
+/* Boards to choose from by picture. Some are black and some white, so their ground is paper by day and
+   by night. The choice is purple, as everywhere: purple marks the hunt or a choice. */
+.boards { display: grid; grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr)); gap: 12px; margin-top: 8px; }
+.board { position: relative; display: flex; flex-direction: column; border: 1.5px solid var(--frame); border-radius: var(--radius); overflow: hidden; cursor: pointer; font-weight: 400; }
+.board img { display: block; width: 100%; height: 14rem; object-fit: contain; padding: 8px; background: #e9ecdf; border-bottom: 1px solid var(--rule); }
+.board > span { flex: 1; padding: 10px 12px 12px; }
+.board input { position: absolute; top: 10px; left: 10px; color-scheme: light; }
+.board.no-picture:not(.blocked) > span { padding-left: 36px; }
+.board:hover:not(.blocked) > span { background: var(--paper-2); }
+.board:has(input:checked) { border-color: var(--overprint); outline: 2px solid var(--overprint); }
+.board:has(input:checked) > span { background: var(--overprint-soft); }
+.board:has(input:focus-visible) { outline: 3px solid var(--overprint-ink); outline-offset: 2px; }
+.board.blocked { cursor: default; border-color: var(--rule); }
+.board.blocked img { opacity: .5; }
+.board.blocked input { display: none; }
+.board-name { display: block; font-weight: 700; line-height: 1.25; }
+.board-text { display: block; margin-top: 6px; font-size: 0.875rem; line-height: 1.4; color: var(--ink-2); }
+.blocked-reason { color: var(--danger); }
+@media (min-width: 640px) { .boards { grid-template-columns: repeat(3, 1fr); gap: 16px; } }
+
+/* Package list: one radio row per package from releases/index.json. */
+#by-package, .page details { margin-top: 16px; border-block: 1px solid var(--rule); }
+.page details + details { margin-top: 0; border-top: 0; }
+.page details[open] { padding-bottom: 16px; }
+.packages { margin: 4px 0 14px; border-top: 1px solid var(--rule); }
+.package { display: flex; gap: 12px; align-items: flex-start; padding: 12px 0; border-bottom: 1px solid var(--rule); font-weight: 400; cursor: pointer; }
+.package:has(input:checked) { background: var(--overprint-soft); }
+.package.blocked { cursor: default; }
+.package-name { display: block; font-weight: 700; }
+.package.blocked .package-name { color: var(--ink-3); }
+.package-text { display: block; font-size: 0.875rem; color: var(--ink-2); }
+.package-text.blocked-reason { color: var(--danger); }
+
+/* USB set-up: groups of fields. */
+.page fieldset + fieldset, #config-fields > * + *, #backups .network { margin-top: 24px; }
+.page form legend, #config-fields > details > summary { font-size: 1rem; font-weight: 700; }
+.page form legend { margin-bottom: 10px; }
+.fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: 16px; }
+.fields + .fields, .field + .fields, .check + .fields, .fields + .check, .fields + .field { margin-top: 16px; }
+.fields > .field, .fields > .field + .field { margin: 0; align-content: start; }
+.hint + .fields, .hint + .field { margin-top: 12px; }
+.fields.narrow { grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); }
+.fields > .field:has(> label.check:first-child) { grid-column: 1 / -1; }
+label.check { display: flex; gap: 12px; align-items: flex-start; min-height: var(--tap); padding: 10px 0; font-weight: 600; }
+.hint { font-size: 0.875rem; color: var(--ink-3); }
+.problem { font-size: 0.875rem; color: var(--danger); }
+.hint:empty, .problem:empty { display: none; }
+select[aria-invalid="true"] { border-color: var(--danger); border-width: 2px; }
+.network { padding-top: 14px; border-top: 1px solid var(--rule); }
+.network-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
+.network-head h3 { font-size: 1rem; }
+
+/* The dialog of ESP Web Tools (vendored, closed shadow tree) takes its colours from these. */
+ewt-install-dialog { --md-sys-color-primary: #b0228c; --md-sys-color-on-primary: #fff; --roboto-font: system-ui; }
