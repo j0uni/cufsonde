@@ -15,6 +15,7 @@
 #include <cstdint>
 #include <deque>
 #include <functional>
+#include <memory>
 #include <optional>
 #include <span>
 #include <vector>
@@ -131,7 +132,7 @@ public:
         delivered_ = 0;
         current_.reset();
         if (!queue_.empty()) {
-            current_.emplace(std::move(queue_.front()));  // assigning makes GCC warn without cause
+            current_ = std::make_unique<Reception>(std::move(queue_.front()));
             queue_.pop_front();
             if (profile_.frameLength != 0 && current_->bytes.size() > profile_.frameLength) {
                 current_->bytes.resize(profile_.frameLength);
@@ -213,7 +214,7 @@ public:
 
 private:
     std::deque<Reception> queue_;
-    std::optional<Reception> current_;
+    std::unique_ptr<Reception> current_;  // GCC warns about an optional here without cause
     std::size_t delivered_ = 0;
     RadioProfile profile_{};
     std::uint32_t frequencyHz_ = 0;

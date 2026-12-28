@@ -1011,8 +1011,8 @@ long test_extra()
         b[4].payload[19] = 12;
         b[4].payload[20] = 23;
         const std::string text = "0501A2B3";
-        Block x{0x7E, {1}, false};
-        x.payload.insert(x.payload.end(), text.begin(), text.end());
+        Block x{0x7E, std::vector<uint8_t>(1 + text.size(), 1), false};
+        std::copy(text.begin(), text.end(), x.payload.begin() + 1);
         b.push_back(x);
         CHECK(feedFrame(dec, onAir(assemble(b)), hz, nullptr, 312) == RxResult::Ok);
         const SondeFix &f = dec.fix();
