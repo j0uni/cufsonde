@@ -107,6 +107,7 @@ LilyGO T-Beam 1.x (`esp32-sx127x-40`):
 - Decodes an RS41 frame sent by its own test transmitter. Build it with `idf.py -C firmware/bench -B firmware/build/bench build`.
 - Sweeps the band, joins Wi-Fi and fetches the SondeHub list.
 - Hears its GPS module (no position yet: tried indoors), and reads battery and temperatures from its AXP192. The time left is shown while it runs on the battery; how right it is has not been measured.
+- Found and installed version 0.3.0 from GitHub by itself. The build before it had its weekly check moved to the start.
 - Takes a firmware update over Wi-Fi. It refuses wrong and damaged files, and goes back to the previous firmware when the new one crashes or is reset during its first minute.
 
 LilyGO LoRa32 V2.1:
@@ -115,7 +116,7 @@ LilyGO LoRa32 V2.1:
 - Received a real RS41 on 2026-12-28 at 13 km height and -108 dBm, found with the sweep. Position, height, frame number and time agreed with SondeHub.
 - Is recognised by its display. The KML feed shows the sonde. The wind forecast of Open-Meteo was loaded for it.
 - Takes firmware and web pages over Wi-Fi, also with live pages open.
-- The updater reached GitHub over TLS and understood that there is no release (a build with a test key).
+- Took version 0.3.0 from GitHub with **Check now** and **Install now**: signature, firmware, trial minute, then the web pages.
 
 Not tried yet:
 
@@ -123,7 +124,6 @@ Not tried yet:
 - The other boards.
 - The USB set-up page on a board.
 - A phone's own position in Hunt and on the map, through the https helper page.
-- An automatic update from a real release.
 - Reports to radiosondy.info. The tests use a small server on the computer.
 - Google Earth with the KML link.
 - A position from the GPS of a board, the battery of a T-Beam 1.2 (AXP2101), the SD card, the rdzSonde app and Chasemapper.

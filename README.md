@@ -4,7 +4,7 @@ Radiosonde receiver firmware for ESP32 LoRa boards. It listens to weather sondes
 
 ![Three phone views of CUFSonde on an orienteering map background: the list of heard sondes, the hunt view with distance and direction, and the map with the sonde's trail](docs/images/hero.png)
 
-> **Experimental, version 0.3.** The firmware runs on a T-Beam 1.x and a LoRa32 V2.1. The LoRa32 has received one real sonde, an RS41, and its data agreed with SondeHub. The other sonde types and boards are not tried yet. The landing estimate ran for that sonde, but it was not compared with the real landing. Updates over Wi-Fi from your own computer work on both boards. The satellite orbits that an RS92 needs load on the T-Beam, but no RS92 has been received. The Android app, Chasemapper, the SD card, the reports to radiosondy.info and the automatic update from GitHub are new and tested only on a computer. The pictures show synthetic data.
+> **Experimental, version 0.3.** The firmware runs on a T-Beam 1.x and a LoRa32 V2.1. The LoRa32 has received one real sonde, an RS41, and its data agreed with SondeHub. The other sonde types and boards are not tried yet. The landing estimate ran for that sonde, but it was not compared with the real landing. Updates over Wi-Fi work on both boards, from your own computer and from GitHub. The satellite orbits that an RS92 needs load on the T-Beam, but no RS92 has been received. The Android app, Chasemapper, the SD card and the reports to radiosondy.info are new and tested only on a computer. The pictures show synthetic data.
 
 ## What it does
 
@@ -93,7 +93,7 @@ Open <https://cuf.fi/cufsonde/> in Chrome or Edge on a computer, choose your boa
 
 **First start:** join the Wi-Fi network `CUFSonde` (password `CUFSonde-setup`) and open <http://192.168.4.1>. Add your own networks under Setup, and change the access point's password.
 
-**Later updates** come by themselves once there are releases: see Setup, Firmware and restart. To send files by hand, set a write token under Setup, Settings. Then send `firmware.bin` from the same page, and after it `webui.bin`, which brings the web pages up to date.
+**Later updates** come by themselves: see Setup, Firmware and restart. To send files by hand, set a write token under Setup, Settings. Then send `firmware.bin` from the same page, and after it `webui.bin`, which brings the web pages up to date.
 
 ### Build it yourself
 
