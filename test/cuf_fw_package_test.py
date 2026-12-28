@@ -18,7 +18,7 @@ def find_python(module):
     candidates = [os.environ.get('CUF_ESPTOOL_PYTHON'), sys.executable, str(home / '.platformio/penv/bin/python'),
                   *sorted(glob.glob(str(home / '.espressif/python_env/*/bin/python')))]
     for exe in candidates:
-        if exe and subprocess.run([exe, '-c', f'import {module}'], capture_output=True).returncode == 0:
+        if exe and pathlib.Path(exe).exists() and subprocess.run([exe, '-c', f'import {module}'], capture_output=True).returncode == 0:
             return exe
     return None
 

@@ -154,6 +154,12 @@ static std::string make_rinex(const std::vector<ng::EPHEM_t> &ephs, bool header 
 // int, and what comes out depends on the compiler; those two fields are then not compared.
 static bool eph_equal(const EPHEM_t &o, const ng::EPHEM_t &n, bool sane = true)
 {
+#ifdef __GLIBC__
+    // In text that is not a file, a number can end in a bare "E+". The sscanf() of glibc then
+    // reads nothing; those of the ESP32 and macOS, and strtod() in the new reader, take the
+    // part before it.
+    if (!sane) return o.prn == n.prn && o.week == n.week && memcmp(o.epoch, n.epoch, sizeof o.epoch) == 0;
+#endif
     return o.prn == n.prn && o.week == n.week && o.toa == n.toa && memcmp(o.epoch, n.epoch, sizeof o.epoch) == 0 &&
            same_bits(o.toe, n.toe) && same_bits(o.toc, n.toc) && same_bits(o.e, n.e) && same_bits(o.delta_n, n.delta_n) &&
            same_bits(o.delta_i, n.delta_i) && same_bits(o.i0, n.i0) && same_bits(o.OmegaDot, n.OmegaDot) &&

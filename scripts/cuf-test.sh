@@ -93,7 +93,9 @@ c++ -std=c++20 -Wall -Wextra -Werror -Ifirmware/components/http/include -Ifirmwa
 node test/cuf_mock_api_test.mjs
 
 # Further firmware test suites: every firmware/test/run-*-tests.sh (decoder support, decoders).
-for suite in firmware/test/run-*-tests.sh; do "$suite"; done
+failed=
+for suite in firmware/test/run-*-tests.sh; do "$suite" || failed="$failed $suite"; done
+[ -z "$failed" ] || { echo "failed:$failed" >&2; exit 1; }
 
 # CUFSonde 0.2 signed update (firmware/components/ota): policy and update sequence on a fake
 # port; then a signing round trip with a throw-away key (scripts/fw-sign.py), checked by
